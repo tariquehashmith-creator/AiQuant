@@ -1,0 +1,38 @@
+@import "tailwindcss";
+.market label{min-width:0;overflow-wrap:anywhere}
+.market label select,.market label input:not([type=checkbox]){display:block;width:100%;margin-top:5px}
+.market label input[type=checkbox]{accent-color:var(--mint)}
+:root{color-scheme:dark;--mint:#69ead4;--line:#263440;--muted:#9caebb}
+body{background:#0a1017;color:#ecf3f7;font:14px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1160px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#0f171f}
+header .wrap{height:72px;gap:24px}
+.logo,.good,small{color:var(--mint)}
+.pill{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mint);background:#14302f;border:1px solid #22524e;padding:5px 11px;border-radius:40px;font-size:12px}
+main{padding:44px 0 72px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;letter-spacing:-1px;font-weight:650;margin:8px 0}
+h2{font-size:18px;font-weight:600;letter-spacing:-.3px}
+small{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1.2px;font-weight:600}
+p,.muted,.toolbar,th{color:var(--muted);font-size:13px}
+.bad,[role=alert]{color:#ffba78}
+button,select{cursor:pointer}
+button:hover{filter:brightness(1.17)}
+button.inline-flex{background:var(--mint);color:#092322}
+select,input{padding:9px;border:1px solid #344454;border-radius:7px;background:#101921;color:#edf5fb;max-width:100%}
+.panel{background:#111c26;border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.metrics,.toolbar{margin-bottom:18px}
+.metrics b{display:block;font-size:32px;font-weight:600;margin:6px 0 0}
+.line{margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
+.note{background:#102b2c;padding:16px;border-radius:9px;margin-top:22px}
+.note small{margin-bottom:6px}
+.tab{font-size:12px;border-radius:6px;background:#1c2934;color:#c5d2dd;padding:6px 11px}
+.tab[aria-pressed=true]{background:#214941;color:var(--mint)}
+table{width:100%;white-space:nowrap;text-align:left}
+td,th{padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500}
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#113139,transparent 60%)}
+.login form{width:min(410px,100%);padding:34px}
+.login h1{margin:36px 0 24px;font-size:28px}
+.login input{display:block;width:100%;margin:8px 0 20px}
+.login small,.login p{margin-top:20px}
+@media(max-width:600px){header .wrap{gap:10px}header strong{font-size:15px}.panel{padding:15px}.toolbar{gap:9px}.pill{padding:4px 7px}}

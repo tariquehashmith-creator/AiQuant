@@ -1,0 +1,13 @@
+.git
+.venv
+.env*
+.local
+.agents
+**/node_modules
+**/.next
+**/.next-m2
+**/test-results
+**/__pycache__
+**/*.log
+data
+backups
