@@ -1,8 +1,10 @@
 import {test,expect} from "@playwright/test"
+import {readFileSync} from "node:fs"
+import {resolve} from "node:path"
 
 test.use({launchOptions:process.platform==="win32"?{channel:"msedge"}:{}})
 test("operator can inspect and replay synthetic imports",async({page})=>{
-  test.setTimeout(120000)
+  test.setTimeout(180000)
   const external: string[] = []
   await page.route("**/*",route=>{
     const host=new URL(route.request().url()).hostname
@@ -26,7 +28,9 @@ test("operator can inspect and replay synthetic imports",async({page})=>{
   await page.setViewportSize({width:375,height:800})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.getByText("CSV workspace",{exact:false}).click()
+  const importRequest=page.waitForResponse(r=>r.url().endsWith("/api/market")&&r.request().method()==="POST")
   await page.getByText("Load sample").click()
+  expect((await importRequest).status()).toBe(200)
   await expect(page.getByText("241.2000",{exact:true})).toBeVisible()
   await expect(page.getByText("AQ01 · filing · report-v2",{exact:false})).toBeVisible()
   await page.getByLabel("Instrument",{exact:true}).selectOption("AQ02")
@@ -57,8 +61,29 @@ test("operator can inspect and replay synthetic imports",async({page})=>{
   await page.getByText("Company research",{exact:false}).click()
   const sampleRequest=page.waitForResponse(r=>r.url().endsWith("/api/research/sample"))
   await page.getByText("Load five samples").click()
-  expect((await sampleRequest).status()).toBe(200)
+  const response=await sampleRequest
+  expect(response.status()).toBe(200)
+  const reports:string[]=await response.json()
+  expect(reports).toHaveLength(5)
   await expect(page.getByText("20.00%",{exact:true})).toBeVisible({timeout:30000})
+  // Sample IDs follow fixture order. The company picker is sorted by publication date.
+  const expectedINR:number[][]=JSON.parse(readFileSync(resolve(__dirname,"../../fixtures/expected-inr.json"),"utf8"))
+  const picker=page.getByLabel("Company and period")
+  const labels=["Revenue","Prior year revenue","Net profit","Operating cash flow","Capital expenditure",
+    "Total debt","Total equity","Total assets","Total liabilities","Cash and equivalents"]
+  const table=page.getByRole("table")
+  for(const [index,id] of reports.entries()){
+    if(index>0)await picker.selectOption(id)
+    await expect(picker).toHaveValue(id)
+    await expect(table.locator("tbody tr")).toHaveCount(10)
+    for(const [j,label] of labels.entries()){
+      const row=table.getByRole("row").filter({has:page.getByRole("cell",{name:label,exact:true})})
+      await expect(row.getByRole("cell").nth(2)).toHaveText(expectedINR[index][j].toFixed(2))
+      await expect(row.getByRole("button")).toHaveText(j<5?"Page 1":"Page 2")
+    }
+  }
+  await picker.selectOption(reports[0])
+  await expect(picker).toHaveValue(reports[0])
   await page.getByRole("button",{name:"Generate local note"}).click()
   await expect(page.getByText(/local-rules/)).toBeVisible()
   await page.getByRole("button",{name:"Page 1",exact:true}).first().click()
@@ -71,6 +96,38 @@ test("operator can inspect and replay synthetic imports",async({page})=>{
   await page.getByText("Apply date").click()
   await expect(page.getByText("Insufficient evidence",{exact:true})).toBeVisible()
   await page.getByText("Demo dashboard").click()
+  await page.getByText("Stock screener",{exact:false}).click()
+  await page.getByLabel("Reconstruct session").fill("2026-12-18")
+  await page.getByRole("button",{name:"Run full screen"}).click()
+  await expect(page.locator(".run-meta")).toContainText("reconstruction · 2026-12-18")
+  await expect(page.locator(".run-meta")).toContainText("Published · complete",{timeout:45000})
+  await expect(page.locator("tbody tr")).toHaveCount(50)
+  await page.setViewportSize({width:1440,height:1000})
+  await page.screenshot({path:test.info().outputPath("screener.png")})
+  await page.setViewportSize({width:375,height:800})
+  await page.getByLabel("Compare profile").selectOption("2")
+  await expect(page.getByRole("columnheader",{name:/Comparison/})).toBeVisible()
+  await page.getByRole("button",{name:"Shortlisted",exact:true}).click()
+  await expect(page.locator("tbody tr")).toHaveCount(5)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.locator(".company").first().click()
+  await expect(page.getByText("Score breakdown")).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.getByRole("navigation").getByText("Committee").click()
+  await expect(page.getByText("CIO",{exact:true})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.getByLabel("Company",{exact:true}).selectOption("SIM47")
+  await page.getByText("Research SIM47").click()
+  await expect(page.getByText("Hold for review",{exact:true})).toBeVisible({timeout:30000})
+  await page.getByText("Decision journal",{exact:true}).click()
+  await page.getByRole("button",{name:"Replay",exact:true}).first().click()
+  await expect(page.locator(".run-meta")).toContainText("Saved replay")
+  await page.getByText("Settings",{exact:true}).click()
+  await page.getByLabel("Profile name").fill("Smoke test")
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.getByText("Save profile version").click()
+  await expect(page.getByText("Profile version saved and selected.")).toBeVisible()
+  await page.getByRole("link",{name:"Dashboard",exact:true}).click()
   await page.getByLabel("Sign out").click()
   await expect(page.getByText("Sign in")).toBeVisible()
   expect(external).toEqual([])

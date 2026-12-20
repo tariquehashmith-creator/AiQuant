@@ -1,0 +1,44 @@
+.lab main{padding-top:25px}
+.lab .strip,.lab nav,.lab nav button,.lab .reviewlink,.lab .company,.lab .search{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab nav{gap:22px;border-bottom:1px solid var(--line);margin:16px 0 24px}
+.lab nav button{color:var(--muted);padding:12px 0;border-bottom:2px solid transparent;gap:8px;flex-shrink:0}
+.lab nav button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.lab .controls{align-items:flex-end;padding:15px 20px;background:linear-gradient(110deg,#111c26,#10282c)}
+.lab label{color:#aebccc;font-size:13px;min-width:0}
+.lab label select,.lab label input:not([type=checkbox]){display:block;width:100%;margin-top:5px;min-width:0}
+.lab select{font-size:14px;padding-right:20px}
+.lab input[type=checkbox]{accent-color:var(--mint);vertical-align:middle}
+.lab .run-meta{margin:15px 0;justify-content:space-between;font-size:13px}
+.lab .run-meta span{color:var(--muted)}
+.lab .run-meta b{text-transform:capitalize}
+.lab .summary,.lab .fields{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lab .summary section{padding:17px 20px}
+.lab .summary small{text-transform:uppercase}
+.lab .summary b,.lab .big{font-size:30px;letter-spacing:-.7px}
+.lab .company,.lab .reviewlink{gap:4px}
+.lab .company{font-weight:600}
+.lab .company:hover,.lab .reviewlink{color:var(--mint)}
+.lab .reviewlink,.lab td p{font-size:12px}
+.lab .search{position:relative}
+.lab .search svg{position:absolute;left:10px;color:var(--muted)}
+.lab .search input{padding-left:35px!important;margin:0!important}
+.lab .track{width:65px;height:4px;background:#233241;margin-top:6px;border-radius:3px;overflow:hidden}
+.lab .track div{height:100%}
+.lab tr:hover td{background:#162431}
+.lab td,.lab th{padding:13px 11px}
+.lab table{font-size:13px}
+.lab .ref{font-size:12px;background:#1c2c38;padding:4px 8px;border-radius:6px}
+.lab .bounds{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;gap:8px;margin-top:8px}
+.lab .line,.lab .fields,.lab p,.lab .strip{overflow-wrap:anywhere}
+.lab summary{cursor:pointer}
+.lab [role=alert],.lab [role=status]{padding:14px 0}
+.lab button:disabled{opacity:.55;cursor:default}
+@media(max-width:850px){
+  .lab .fields,.lab .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lab nav{flex-wrap:nowrap;overflow:auto;gap:18px}
+  .lab .summary section{padding:12px}
+  .lab .controls label,.lab .controls button{width:100%}
+  .lab .strip>*{max-width:100%}
+  .lab .panel{padding:14px}
+  .lab .pill{font-size:11px}
+}

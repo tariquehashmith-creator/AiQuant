@@ -46,6 +46,8 @@ Work in sequence. Each milestone ends with a runnable demo, test results, setup 
 
 ### M3 · Weeks 5–6 · Astra research release
 
+**Verification passed on 20 December 2026.** The operator confirmed 50 of 50 exact matches across the five synthetic reports. The [M3 verification report](docs/M3-research.md#review-gate) records the evidence checks, test results and remaining limits on real-world use.
+
 - [ ] Parse annual and quarterly reports with pdfplumber or Docling. Use PaddleOCR for scans. Capture page, table, fiscal period, currency, scale and consolidated versus standalone status.
 - [ ] Reconcile totals and normalize rupees, lakhs and crores. Send only permitted evidence excerpts to Astra. Treat instructions inside documents as untrusted data.
 - [ ] Build an Astra adapter with schema validation, bounded retries, spending reservations and recorded responses. Implement read-only tools for prices, filings, ratios and source excerpts.
@@ -55,9 +57,13 @@ Work in sequence. Each milestone ends with a runnable demo, test results, setup 
 
 ### M4 · Weeks 7–8 · Research committee and screening
 
-- [ ] Calculate liquidity, momentum, volatility and fundamental ratios in Python. Rank eligible stocks locally. Start with up to five research candidates per day, subject to cost.
-- [ ] Use LangGraph to coordinate analyst, challenger and decision roles. Require a cited thesis, contrary evidence, uncertainty, expiry and a reason to abstain. Record disagreements.
-- [ ] Cache results by evidence hash, model, prompt version and cutoff time. Show role activity, costs and decision history on the dashboard.
+Use local PostgreSQL, synthetic market history and scripted model responses through M5. Compare committee and single-analyst workflows on the same fixtures. Defer conclusions about model quality and market performance until the post-M5 integration phase.
+
+- [x] Calculate liquidity, momentum, volatility and fundamental ratios in Python. Rank eligible stocks locally. Start with up to five research candidates per day, subject to cost.
+- [x] Use LangGraph to coordinate analyst, challenger and decision roles. Require a cited thesis, contrary evidence, uncertainty, expiry and a reason to abstain. Record disagreements.
+- [x] Cache results by evidence hash, model, prompt version and cutoff time. Show role activity, costs and decision history on the dashboard.
+
+See the [M4 screening guide and verification results](docs/M4-screening.md) for the synthetic comparison and operating limits.
 
 **Pass when** missing evidence, conflicting units, invalid output, timeout or exhausted budget produces an explicit hold for review with no new order. Replaying a saved run incurs zero API calls.
 
@@ -72,6 +78,15 @@ Work in sequence. Each milestone ends with a runnable demo, test results, setup 
 **Pass when** a hand-calculated fixture matches cash, holdings and fees to the paise. Changing future prices cannot change earlier signals. Signals based on the close cannot fill at that same close.
 
 **Astra evaluation caveat** — A model may already know historical outcomes. Keep historical AI commentary separate from verified quantitative results. Record fresh, timestamped Astra decisions prospectively before observing outcomes.
+
+### M5.5 · After M5 and before M6 · Real data and infrastructure
+
+- [ ] Connect Supabase, apply the migrations and verify access controls. Keep local PostgreSQL for development and isolate synthetic records from real data.
+- [ ] Confirm provider permissions, then load daily open, high, low, close and volume history for the initial 10 NSE stocks. Include the trading calendar and corporate actions. Schedule daily updates.
+- [ ] Check extraction, units, calculations and page references against permitted real issuer filings. Flag or withhold discrepancies.
+- [ ] Verify OpenAI account access, pricing, spending limits and processing rights before an operator-approved live research test. Compare committee results with the single-analyst baseline.
+
+**Pass when** a permitted dataset supports a reproducible screen and backtest, each research figure traces to its source, and the approved model run records usage and cost. Recheck the M6–M8 schedule when integration timing is known.
 
 ### M6 · Weeks 12–14 · Risk controls and paper execution
 

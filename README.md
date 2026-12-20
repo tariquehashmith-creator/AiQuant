@@ -1,6 +1,8 @@
-# AI Quant Labs | M1–M3
+# AI Quant Labs | M1–M4
 
-Local paper-only dashboard, manual CSV workspace and cited company research. No broker or external market feed. Paid research is disabled by default.
+Local paper-only dashboard, manual CSV workspace, cited company research and a synthetic stock screener. No broker or external market feed. Paid research is disabled by default.
+
+**Upgrading from M3** — Stop the launcher and back up the stopped database. Install the updated Python requirements and rebuild the web app using the staging commands below if using a fresh copy. The Windows launcher applies migration 004. Sign in and open [Stock screener](http://127.0.0.1:3001/screener). Choose **Run full screen** or open a saved run from **Decision journal**. See [the M4 guide](docs/M4-screening.md) for an example, profile rules, scheduling and recovery.
 
 **Upgrading from M2** — Stop the current launcher with Ctrl+C. This workspace already has the new packages and production build. Start **Start AI Quant Labs.cmd** again, sign in and open [Company research](http://127.0.0.1:3001/research). Select **Load five samples** and **Generate local note**. The normal launcher applies migration 003 and keeps your operator credentials. For a fresh checkout or unstaged copy install requirements and rebuild using the commands below. See [the M3 research guide and test report](docs/M3-research.md).
 

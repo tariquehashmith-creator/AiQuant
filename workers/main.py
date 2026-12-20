@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from apscheduler.schedulers.blocking import BlockingScheduler
 from packages.core.db import engine, query
 from packages.core.demo import enqueue, process_one
+from packages.core.screen_jobs import schedule_due, process_screen
 
 
 def pulse(service):
@@ -17,6 +18,7 @@ def pulse(service):
 def schedule():
     day = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     enqueue(f"daily-demo-{day}")
+    schedule_due()
     pulse("scheduler")
 
 
@@ -33,7 +35,8 @@ def main(task):
     elif task == "worker":
         while True:
             pulse("worker")
-            if not process_one():
+            demo = process_one()
+            if not process_screen() and not demo:
                 time.sleep(1)
     elif task == "seed":
         schedule()

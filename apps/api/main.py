@@ -11,6 +11,7 @@ from packages.core.db import engine, query
 from packages.core.demo import enqueue
 from apps.api.market import router as market_router
 from apps.api.research import router as research_router
+from apps.api.screener import router as screen_router
 
 
 class Auth(BaseSettings):
@@ -50,6 +51,7 @@ def operator(request: Request):
 
 app.include_router(market_router, dependencies=[Depends(operator)])
 app.include_router(research_router, dependencies=[Depends(operator)])
+app.include_router(screen_router, dependencies=[Depends(operator)])
 
 
 @app.get("/health")

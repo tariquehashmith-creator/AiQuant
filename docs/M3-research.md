@@ -37,9 +37,31 @@ Disabled by default. Synthetic samples cannot be sent externally. Never send sec
 
 ## Review gate
 
+**Passed on 20 December 2026.** The operator compared all 50 figures across ten pages of the five synthetic reports and confirmed 50 exact INR matches. The threshold was 48. There were no discrepancies to flag or withhold.
+
+| Report | Scale | Exact matches |
+|---|---|---:|
+| AQ01 · 31 March 2026 | Crores | 10/10 |
+| AQ01 · 30 June 2026 | Lakhs | 10/10 |
+| AQ02 · 31 March 2026 | Rupees | 10/10 |
+| AQ03 · 31 March 2026 | Lakhs | 10/10 |
+| AQ03 · 30 September 2026 | Crores | 10/10 |
+
+The local directory `.local/review/` contains the signed-off `review.csv`, the original five PDFs, `M3-comparison.pdf` with each page beside the extracted and expected figures, and `M3-automated.csv` with source checksums. These files stay outside Git. The completed checklist's SHA-256 digest is `0b1538a496ff83bcbcaf3add1a0f302c965526b1a181030a790364f025fc4196`.
+
+### Reproducing the review on a fresh checkout
+
 The [expected INR amounts](../fixtures/expected-inr.json) are independent labels for the [five generated reports](../fixtures/reports.py). Run `.venv/Scripts/python -m fixtures.export_review` to create the five PDFs and a blank CSV checklist under .local/review. Export refuses to overwrite a completed sheet. Compare the displayed figures and each original page against all 50 labels. Document errors and withhold affected values. The roadmap requires a human check with at least 48 exact matches and every discrepancy flagged. Automated results alone do not close that gate.
 
-## Test report · 15 December 2026
+## Verification · 20 December 2026
+
+The Windows smoke test passed all 11 backend tests and the extended Edge walkthrough on a disposable database. Edge checked each displayed INR amount and page reference by metric across all five reports. A separate comparison of the exported PDFs verified all 25 calculated observations and their input references. The document-instruction test confirmed that a malicious instruction stayed out of the model request and created no job. The TypeScript check passed.
+
+The operator database already had migration 003. The research tables were readable and the existing run, market import, market event and snapshot counts remained unchanged. The regular dashboard served `/research` over loopback and rejected unauthenticated access to `/api/research` with HTTP 401. Authenticated browser tests used disposable credentials. All test services stopped afterward.
+
+This acceptance covers the synthetic fixtures and local research workflow. Representative real filings, provider permissions, live OpenAI access and Podman remain unverified. No paid calls were made.
+
+## Original test report · 15 December 2026
 
 The Windows production build passed. The disposable smoke run passed 11 pytest cases and one Edge walkthrough. Backend tests covered an isolated PostgreSQL migration cycle, source permissions, manual approval, missing and inconsistent evidence, a two-page OCR example, a malicious PDF instruction, invalid model output, retry reservations and a daily spending block. All 50 amounts in the five text-based fixtures matched exactly after normalization. Edge verified sample import, local note creation, rendered page access, linked market data and an early cutoff with insufficient evidence. Test services stopped after the run. A Starlette test-client deprecation warning remains.
 

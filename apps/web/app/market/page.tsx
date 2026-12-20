@@ -25,7 +25,7 @@ export default function Market(){
   const [history,list]=useState<Entry[]>([])
   const [report,show]=useState<Report>()
   const [error,warn]=useState("")
-  const [busy,setBusy]=useState(false)
+  const [busy,setBusy]=useState(true)
   const [cutoff,setCutoff]=useState("")
   const [historical,setHistorical]=useState(false)
   const [instrument,filter]=useState("")
