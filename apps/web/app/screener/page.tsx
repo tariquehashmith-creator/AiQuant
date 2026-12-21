@@ -223,7 +223,7 @@ export default function Screener(){
   const research=<Button disabled={busy||!!pending} onClick={()=>perform(()=>submit(selected.symbol))}>Research {selected?.symbol}</Button>
   return <div className="lab">
     <header><div className="wrap flex items-center"><a href="/" className="flex gap-2 items-center font-semibold"><Activity className="logo"/>AI Quant Labs</a>
-      <span className="pill">Paper · Synthetic</span></div></header>
+      <a className="good ml-auto" href="/lab">Strategy lab →</a><span className="pill">Paper · Synthetic</span></div></header>
     <main className="wrap">
       <a href="/" className="muted inline-flex items-center gap-2"><ArrowLeft size={14}/>Dashboard</a>
       <div className="strip mt-4"><div className="mr-auto"><small>RESEARCH / M4</small><h1>{tabs[tab]}</h1></div>

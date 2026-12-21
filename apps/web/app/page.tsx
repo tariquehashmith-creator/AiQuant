@@ -82,6 +82,7 @@ export default function Page(){
       <a className="good" href="/market">CSV workspace →</a>
       <a className="good" href="/research">Company research →</a>
       <a className="good" href="/screener">Stock screener →</a>
+      <a className="good" href="/lab">Strategy lab →</a>
       <Button disabled={pending||run?.status==="queued"} onClick={()=>act("runs")}><Play size={15} fill="currentColor"/>Run check</Button>
     </div>
     {error&&<p role="alert">{error}</p>}

@@ -69,11 +69,13 @@ See the [M4 screening guide and verification results](docs/M4-screening.md) for 
 
 ### M5 · Weeks 9–11 · Strategy laboratory
 
-- [ ] Give Astra a restricted strategy schema with an eligible universe, features, entry, exit, holding period and sizing rule. Reject arbitrary executable code. Version every hypothesis before testing.
-- [ ] Implement a transparent baseline. For example, rank by trailing 60-session return every Friday close and simulate purchases at the next eligible open. Freeze parameters before testing.
-- [ ] Use DuckDB and Parquet for historical queries and Backtrader for simulation. Include fees, taxes, spreads, slippage, rejected fills, cash constraints and corporate actions. Version the cost schedule.
-- [ ] Split history chronologically into development, walk-forward validation and untouched final test periods. Record failed experiments. Label any current-membership-only analysis as exploratory.
-- [ ] Report net return, drawdown, volatility, turnover, exposure, trade count and performance against the same-cost baseline. Repeat with doubled trading friction.
+- [x] Give Astra a restricted strategy schema with an eligible universe, features, entry, exit, holding period and sizing rule. Reject arbitrary executable code. Version every hypothesis before testing.
+- [x] Implement a transparent baseline. Rank by trailing 60-session return every Friday close and simulate purchases at the next eligible open. Freeze parameters before testing.
+- [x] Use DuckDB and Parquet for historical queries and Backtrader for simulation. Include fees, taxes, spreads, slippage, rejected fills, cash constraints and corporate actions. Version the cost schedule.
+- [x] Split history chronologically into development, walk-forward validation and untouched final test periods. Record failed experiments. Label any current-membership-only analysis as exploratory.
+- [x] Report net return, drawdown, volatility, turnover, exposure, trade count and performance against the same-cost baseline. Repeat with doubled trading friction.
+
+The [M5 strategy lab guide](docs/M5-strategy-lab.md) describes the synthetic baseline, accounting fixture, scoring and validation gates. Scripted research stays on development data. The final period remains reserved for an explicit operator decision.
 
 **Pass when** a hand-calculated fixture matches cash, holdings and fees to the paise. Changing future prices cannot change earlier signals. Signals based on the close cannot fill at that same close.
 

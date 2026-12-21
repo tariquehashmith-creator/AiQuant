@@ -39,7 +39,7 @@ def wait_for(url, services):
     raise SystemExit("Timed out waiting for " + url)
 
 
-def main(smoke, web_port):
+def main(smoke, web_port, build=Path("apps/web/.next")):
     api_port = 8011 if smoke else 8000
     if not 1024 <= web_port <= 65535 or web_port in (8000, 8011, 55432, 55433):
         raise SystemExit("Choose a web port between 1024 and 65535 excluding service ports.")
@@ -58,6 +58,12 @@ def main(smoke, web_port):
     dashboard = f"http://127.0.0.1:{web_port}"
     if not (BIN / "initdb.exe").exists():
         raise SystemExit("Stage PostgreSQL first. See README.md")
+    if not (build/"BUILD_ID").is_file() and not smoke:
+        print("Preparing the dashboard from local packages...", flush=True)
+        sp.run(["npm.cmd","run","build","--prefix","apps/web"],check=True,
+               env=dict(os.environ,NEXT_TELEMETRY_DISABLED="1",npm_config_offline="true"))
+    if not (build/"standalone/server.js").is_file():
+        raise SystemExit("Build the web app first. See README.md")
     if not smoke and not Path(".env").exists():
         sp.run([PY, "setup.py"], check=True)
     with tempfile.TemporaryDirectory(dir=".local") as temp:
@@ -96,10 +102,12 @@ def main(smoke, web_port):
             for worker in ["worker","scheduler"]:
                 services.append(sp.Popen([PY,"-m","workers.main",worker]))
             web_env = {k:v for k,v in os.environ.items() if k not in ("DATABASE_URL","OPERATOR_HASH","POSTGRES_PASSWORD","RESEARCH_API_KEY","OPENAI_API_KEY")}
-            build = Path("apps/web/.next")
             web_env["QUANT_API_ORIGIN"] = api_origin
-            shutil.copytree(build/"static", build/"standalone/.next/static", dirs_exist_ok=True)
-            services.append(sp.Popen(["node","server.js"],cwd=build/"standalone",
+            # Isolate the running package from subsequent Next.js build cleanups.
+            runtime = Path(temp)/"web"
+            shutil.copytree(build/"standalone",runtime)
+            shutil.copytree(build/"static",runtime/".next/static",dirs_exist_ok=True)
+            services.append(sp.Popen(["node","server.js"],cwd=runtime,
                                      env=dict(web_env, HOSTNAME="127.0.0.1", PORT=str(web_port))))
             wait_for(dashboard + "/api/health",services)
             if smoke:

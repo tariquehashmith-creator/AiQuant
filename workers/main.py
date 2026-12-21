@@ -1,4 +1,5 @@
 import sys
+from threading import Thread
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -33,6 +34,9 @@ def main(task):
             scheduler.add_job(schedule, "interval", seconds=15, max_instances=1)
             scheduler.start()
     elif task == "worker":
+        from packages.core.lab.jobs import lab_loop
+        for slot in range(2):
+            Thread(target=lab_loop,name=f"lab-{slot}",daemon=True).start()
         while True:
             pulse("worker")
             demo = process_one()

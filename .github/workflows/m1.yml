@@ -1,4 +1,4 @@
-name: M1 through M4 fixture demo
+name: M1 through M5 fixture demo
 on: [push, pull_request]
 permissions:
   contents: read
