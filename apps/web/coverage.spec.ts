@@ -1,11 +1,15 @@
 import {test,expect} from "@playwright/test"
-import {readFileSync} from "node:fs"
+import {readFileSync,writeFileSync} from "node:fs"
 import {resolve} from "node:path"
 
 test.use({launchOptions:process.platform==="win32"?{channel:"msedge"}:{}})
 test("operator can inspect and replay synthetic imports",async({page})=>{
   test.setTimeout(300000)
   const external: string[] = []
+  const trialErrors:string[]=[]
+  page.on("response",response=>{
+    if(response.url().includes("/api/trials")&&response.status()>=500)trialErrors.push(response.url())
+  })
   await page.route("**/*",route=>{
     const host=new URL(route.request().url()).hostname
     if(host==="127.0.0.1"||host==="localhost")return route.continue()
@@ -216,7 +220,108 @@ test("operator can inspect and replay synthetic imports",async({page})=>{
   await expect(page.getByText("Encrypted recovery points")).toBeVisible()
   await page.getByRole("link",{name:"Job history",exact:true}).click()
   await expect(page.getByText("Pipeline monitor")).toBeVisible()
+  if(process.env.DEMO_URL==="http://127.0.0.1:3011"){
+    await page.getByRole("link",{name:"Trial Center",exact:true}).click()
+    await page.getByRole("button",{name:/^Manual/}).click()
+    await page.getByLabel("Trial name").fill("Disposable M8 rehearsal")
+    await page.getByLabel("Market seed").fill("27")
+    await press("Review configuration")
+    await page.getByLabel("Operator password").fill(process.env.DEMO_PASSWORD!)
+    await page.getByLabel(/I approve these frozen/).check()
+    await press("Activate trial")
+    await press("Advance session")
+    await expect(page.getByText(/Session 1 \/ 60/)).toBeVisible()
+    await press("Pause")
+    await press("Resume")
+    await page.getByLabel("Review reason").fill("Disposable test")
+    await page.getByLabel("Operator password").fill(process.env.DEMO_PASSWORD!)
+    await press("Confirm review")
+    await expect(page.getByRole("button",{name:"Advance session"})).toBeVisible()
+    const endpoint=process.env.DEMO_URL+"/api/trials"
+    const trial=(await (await page.request.get(endpoint)).json()).current.trial
+    expect(trial.config.mode).toBe("Manual")
+    for(let i=1;i<60;i++){
+      const result=await page.request.post(endpoint+"/"+trial.id,{headers:{"X-Quant":"1"},data:{action:"Advance",expected:i}})
+      expect(result.ok(),"Advance "+(i+1)).toBeTruthy()
+    }
+    await page.reload()
+    await expect(page.getByText(/Session 60 \/ 60/)).toBeVisible({timeout:20000})
+    await expect(page.locator(".tr-chart .recharts-surface").first()).toBeVisible()
+    await page.screenshot({path:test.info().outputPath("trial-center.png"),fullPage:true})
+    await press("Performance")
+    await expect(page.getByText("Gross turnover")).toBeVisible()
+    await press("Decision Intelligence")
+    await press("All")
+    await page.getByRole("button",{name:/^S\d+ · P/}).first().click()
+    await page.getByText("Shared market snapshot").click()
+    await expect(page.locator(".tr-view pre").last()).toContainText("P50")
+    await press("Research Lab")
+    await expect(page.getByText(/Research Lab · 12\/12/)).toBeVisible()
+    await press("Risk Monitor")
+    await expect(page.getByText("Shared risk policy")).toBeVisible()
+    await press("Final Evaluation")
+    await expect(page.getByText("Total / 100")).toBeVisible()
+    const pdf=await page.request.get(endpoint+"/"+trial.id+"/export/pdf")
+    expect((await pdf.body()).subarray(0,4).toString()).toBe("%PDF")
+    const csv=await page.request.get(endpoint+"/"+trial.id+"/export/csv")
+    expect((await csv.text()).trim().split("\n")).toHaveLength(121)
+    writeFileSync(test.info().outputPath("M8-rehearsal.pdf"),await pdf.body())
+    writeFileSync(test.info().outputPath("M8-rehearsal.csv"),await csv.body())
+    await page.screenshot({path:test.info().outputPath("trial-evaluation.png"),fullPage:true})
+    await press("Record operator decision")
+    await page.getByLabel("Operator decision").selectOption("Extend")
+    await page.getByLabel("Review reason").fill("Disposable rehearsal only")
+    await page.getByLabel("Operator password").fill(process.env.DEMO_PASSWORD!)
+    await press("Confirm review")
+    await expect(page.getByText(/Operator chose Extend/)).toBeVisible()
+    await page.setViewportSize({width:375,height:800})
+    for(const tab of ["Final Evaluation","Performance","Overview"]){
+      await page.locator(".tr-nav").getByRole("button",{name:tab,exact:true}).click()
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    }
+    await page.screenshot({path:test.info().outputPath("trial-mobile.png"),fullPage:true})
+    await page.setViewportSize({width:1400,height:900})
+    await page.getByLabel("Workspace",{exact:true}).selectOption("Real data")
+    await expect(page.getByText(/Disposable rehearsal · Paper only/)).toBeVisible()
+    const real=await (await page.request.get(process.env.DEMO_URL+"/api/real")).json()
+    expect(real.fixture).toBe(true)
+    expect(real.settings.paid).toBe(false)
+    const lines=[real.header]
+    for(let i=0;i<120;i++){
+      const dt=new Date(Date.UTC(2024,0,1+i))
+      if([0,6].includes(dt.getUTCDay()))continue
+      const day=dt.toISOString().slice(0,10)
+      for(const s of Object.keys(real.universe)){
+        const value=100+i+Math.round(5*Math.sin(i/6))
+        lines.push([day,s,value,value+1,value-1,value,500000,1,0,day+"T16:00+05:30"].join(","))
+      }
+    }
+    await page.getByRole("link",{name:"Data Center"}).click()
+    await page.getByLabel("Daily prices").setInputFiles({name:"fixture.csv",mimeType:"text/csv",buffer:Buffer.from(lines.join("\n"))})
+    await page.getByLabel("Source and licence reference").fill("Generated browser fixture")
+    await page.getByLabel(/I have permission/).check()
+    await press("Stage for review")
+    await page.getByLabel(/I checked the issuer/).check()
+    await page.getByLabel("Operator password").fill(process.env.DEMO_PASSWORD!)
+    await press("Verify source")
+    await expect(page.getByText("MARKET · VERIFIED")).toBeVisible()
+    await page.getByRole("link",{name:"Stock Screener"}).click()
+    await press("Run screen")
+    await expect(page.locator(".real tbody tr")).toHaveCount(10)
+    await page.getByRole("link",{name:"Strategy Lab"}).click()
+    await press("Run backtest")
+    await expect(page.locator(".real .recharts-surface").first()).toBeVisible()
+    await page.getByRole("link",{name:"Stock Explorer"}).click()
+    await press("Load history")
+    await expect(page.locator(".real .recharts-surface").first()).toBeVisible()
+    await page.screenshot({path:test.info().outputPath("real.png"),fullPage:true})
+    await page.setViewportSize({width:375,height:800})
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    await page.getByLabel("Workspace",{exact:true}).selectOption("Synthetic")
+    await expect(page.getByText("Eligible",{exact:true})).toBeVisible()
+  }
   await page.getByLabel("Sign out").click()
   await expect(page.getByText("Sign in")).toBeVisible()
   expect(external).toEqual([])
+  expect(trialErrors).toEqual([])
 })

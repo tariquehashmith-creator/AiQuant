@@ -1,6 +1,10 @@
-# AI Quant Labs | M1–M7
+# AI Quant Labs | M1–M8
 
-Local paper-only operations dashboard, manual CSV workspace, cited company research, synthetic stock screener, strategy lab and paper portfolio. No broker or external market feed. Paid research is disabled by default.
+Local paper-only operations dashboard, manual CSV workspace, cited company research, synthetic stock screener, strategy lab, paper portfolio and paired forward trials. Paid research and external data access start disabled.
+
+**M5.5** adds a separate [real-data workspace](http://127.0.0.1:3001/real). Follow the [setup and validation guide](docs/M5.5-real-workspace.md) for Supabase, manual source review, scheduled inbox imports, research costs and recovery. The local installation works without provider credentials. The smoke suite uses a second disposable database. Live acceptance is pending.
+
+**Upgrading from M7** — Stop the previous launcher with Ctrl+C, preserve local settings and the recovery key, and run `npm.cmd run build --prefix apps/web` when updating from source. Restart **Start AI Quant Labs.cmd** to back up the existing database and apply migration 008. Open [Trial Center](http://127.0.0.1:3001/trials) to review the two frozen strategies. Installing the update keeps existing accounts separate and starts no trial. See the [M8 forward trial guide](docs/M8-forward-trial.md) for the simulated calendar, approvals, scorecard and reporting.
 
 **Upgrading from M6** — Stop the older launcher with Ctrl+C and preserve the stopped database and paired private settings. On an existing installation, follow the staging commands below to update dependencies and rebuild if needed. Read the [M7 operations and recovery guide](docs/M7-operations.md) before choosing a backup directory and separate key location. Restart **Start AI Quant Labs.cmd** to create an encrypted pre-migration backup and apply migration 007. Existing paper accounts stay manual. Open [Automation](http://127.0.0.1:3001/operations#automation) to select a schedule and explicitly enable optional scripted review or weekly research.
 

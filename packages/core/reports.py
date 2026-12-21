@@ -12,8 +12,10 @@ from packages.core.db import query
 PARSER = Path("workers/parse_report.py").resolve()
 
 
-def parse_pdf(raw, page=None):
+def parse_pdf(raw, page=None, *, include_text=False):
     command = [sys.executable, "-I", str(PARSER)]
+    if include_text:
+        command.append("--text")
     if page:
         command.append(str(page))
     env = {k:v for k,v in os.environ.items() if k.upper() in {

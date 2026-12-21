@@ -196,6 +196,8 @@ Every milestone includes a runnable demo, reproducible test results, setup notes
 
 The M8 trial informs a continue, revise or retire decision about operations. It cannot establish profitability or real model quality. Broker integration requires a separate design and approval.
 
+The [M8 implementation](docs/M8-forward-trial.md) commits both M6 accounts, one shared market snapshot, paired metrics and decision evidence in a single transaction. Migration 008 keeps snapshots and metrics inside immutable trial session rows. It reuses paper orders and session reviews for decisions, M7 candidate records for isolated experiments, and the trial row for the frozen configuration and final evaluation. An operator can also choose to extend evidence collection with a separately approved trial.
+
 ## 9. M1 implementation plan for approval
 
 | Order | Work | Verification |

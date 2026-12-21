@@ -147,6 +147,10 @@ def approve(uid:UUID):
 
 @router.post("/{uid}/note")
 def note(uid:UUID,remote:bool=False):
+    if remote:
+        from packages.core.real.store import config
+        if config().real_url:
+            raise HTTPException(403,"External research is managed in the real workspace")
     with engine.connect() as c:
         row=report(c,uid)
     try:

@@ -1,6 +1,7 @@
 .venv/
 .env*
 !.env.example
+!.env.real.example
 .local/
 __pycache__/
 .pytest_cache/

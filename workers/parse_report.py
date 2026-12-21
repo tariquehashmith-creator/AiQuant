@@ -40,7 +40,8 @@ def normalize(text):
     return Decimal(compact.replace(",",""))
 
 
-def extract(raw):
+def extract(raw,include_text=False):
+    source_pages=[]
     facts, issues, metadata = {}, set(), {}
     ocr, scanned = None, []
     with pdfplumber.open(io.BytesIO(raw)) as pdf:
@@ -58,6 +59,11 @@ def extract(raw):
                     ocr = RapidOCR()
                 result, _ = ocr(render(raw,i,2))
                 text = "\n".join(item[1] for item in (result or []))
+            if include_text:
+                if sum(map(len,source_pages))+len(text)>2000000:
+                    raise ValueError("Oversized statement")
+                source_pages.append(text)
+                continue
             table = None
             for line in text.splitlines():
                 line = " ".join(line.split())
@@ -86,6 +92,8 @@ def extract(raw):
                     if not table:
                         issues.add("Unidentified table on page " + str(i))
                     facts[key]=dict(label=label,raw=match[1],page=i,table=table,excerpt=line)
+    if include_text:
+        return dict(pages=source_pages,scanned=scanned,issues=sorted(issues))
     for key in ("period","basis","unit","kind"):
         if key not in metadata:
             issues.add("Missing " + key)
@@ -122,7 +130,9 @@ if __name__ == "__main__":
     data = sys.stdin.buffer.read(8000001)
     if not data.startswith(b"%PDF-") or len(data)>8000000:
         raise ValueError("Invalid PDF")
-    if len(sys.argv)>1:
+    if sys.argv[1:]==["--text"]:
+        print(json.dumps(extract(data,True)))
+    elif len(sys.argv)>1:
         sys.stdout.buffer.write(render(data,int(sys.argv[1]),1.5))
     else:
         print(json.dumps(extract(data)))

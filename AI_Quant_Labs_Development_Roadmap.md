@@ -106,6 +106,12 @@ The [M7 operations guide](docs/M7-operations.md) documents the local rehearsal, 
 
 ### M8 · Week 17 onward · Synthetic forward paper trial
 
+The [Trial Center guide](docs/M8-forward-trial.md) covers the implemented workflow and the isolated verification rehearsal. The formal operator trial and its final decision remain separate milestones.
+
+- [x] Implement paired accounts, forward snapshots, automated and manual processing, isolated weekly experiments, comparison reports and operator controls.
+- [x] Rehearse 60 sessions on disposable accounts and verify paired rollback, recovery and 12 weekly reviews.
+- [ ] Obtain operator approval, complete the formal trial and record the decision.
+
 Run the baseline and scripted Astra strategy side by side for at least 60 synthetic trading sessions with identical starting cash, costs, timestamps and risk limits. Freeze each strategy version. Reveal fresh synthetic inputs one session at a time, keeping the M5 final period separate. Log every eligible day, including abstentions and outages.
 
 | Weekly review | Release criterion |
@@ -117,6 +123,8 @@ Run the baseline and scripted Astra strategy side by side for at least 60 synthe
 | Decision | Continue, revise or retire. Extend the trial when evidence is weak. No automatic promotion to live trading. |
 
 ### M5.5 · After M8 · Real data and infrastructure
+
+The [implementation and operator checklist](docs/M5.5-real-workspace.md) separates local rehearsal from the live evidence required below. The existing M8 decision and trial remain independent.
 
 - [ ] Connect Supabase, apply the migrations and verify access controls. Keep local PostgreSQL for development and isolate synthetic records from real data.
 - [ ] Confirm provider permissions, then load daily open, high, low, close and volume history for the initial 10 NSE stocks. Include the trading calendar and corporate actions. Schedule daily updates.

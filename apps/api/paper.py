@@ -40,11 +40,13 @@ def rows(c,sql,uid):
 
 def portfolio(uid):
     with engine.begin() as c:
-        accounts = [dict(r) for r in query(c,"SELECT id,name FROM paper_accounts ORDER BY created DESC").mappings()]
+        accounts = [dict(r) for r in query(c,"""SELECT id,name FROM paper_accounts
+            WHERE id NOT IN (SELECT account FROM trial_portfolios) ORDER BY created DESC""").mappings()]
         data = dict(policy=POLICY,accounts=accounts,scenarios=SCENARIOS,first=day(0),last=day(POLICY["duration"]-1))
         if uid is None and not accounts:
             return data
         uid = uid or accounts[0]["id"]
+        paper.standalone(c,uid)
         a = paper.account(c,uid)
         auth = paper.approval(c,a)
         latest = query(c,"SELECT max(id) FROM paper_approvals WHERE account=:a",a=uid).scalar()

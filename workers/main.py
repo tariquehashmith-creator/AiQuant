@@ -42,6 +42,10 @@ def main(task):
         from packages.core.lab.jobs import lab_loop
         from packages.core.ops.pipeline import process,run_loop
         from packages.core.ops.recovery import backup_one
+        from packages.core.trials.orchestrator import process as trial_step
+        from packages.core.real.automation import tick
+        Thread(target=run_loop,args=(tick,60),name="real",daemon=True).start()
+        Thread(target=run_loop,args=(trial_step,),name="trials",daemon=True).start()
         Thread(target=run_loop,args=(process,),name="paper",daemon=True).start()
         Thread(target=run_loop,args=(backup_one,5),name="recovery",daemon=True).start()
         for slot in range(2):

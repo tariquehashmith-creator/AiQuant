@@ -61,7 +61,8 @@ def main(smoke, web_port, build=Path("apps/web/.next")):
     if not (build/"BUILD_ID").is_file() and not smoke:
         print("Preparing the dashboard from local packages...", flush=True)
         sp.run(["npm.cmd","run","build","--prefix","apps/web"],check=True,
-               env=dict(os.environ,NEXT_TELEMETRY_DISABLED="1",npm_config_offline="true"))
+               env=dict({k:v for k,v in os.environ.items() if not k.upper().startswith("AIQ_")},
+                        NEXT_TELEMETRY_DISABLED="1",npm_config_offline="true"))
     if not (build/"standalone/server.js").is_file():
         raise SystemExit("Build the web app first. See README.md")
     if not smoke and not Path(".env").exists():
@@ -102,13 +103,16 @@ def main(smoke, web_port, build=Path("apps/web/.next")):
                     conn.execute("CREATE DATABASE quant")
             sp.run([PY,"-m","alembic","upgrade","head"],check=True)
             if smoke:
+                sys.path.insert(0,str(ROOT))
+                from packages.core.real.store import bootstrap_fixture
+                bootstrap_fixture(os.environ["DATABASE_URL"])
                 sp.run([PY,"-m","pytest","tests","-q","--tb=short"],check=True)
             api_origin = f"http://127.0.0.1:{api_port}"
             services.append(sp.Popen([PY,"-m","uvicorn","apps.api.main:app","--no-access-log","--port",str(api_port)]))
             wait_for(api_origin+"/health",services)
             for worker in ["worker","scheduler"]:
                 services.append(sp.Popen([PY,"-m","workers.main",worker]))
-            web_env = {k:v for k,v in os.environ.items() if k not in ("DATABASE_URL","OPERATOR_HASH","POSTGRES_PASSWORD","RESEARCH_API_KEY","OPENAI_API_KEY")}
+            web_env = {k:v for k,v in os.environ.items() if not k.upper().startswith("AIQ_") and k not in ("DATABASE_URL","OPERATOR_HASH","POSTGRES_PASSWORD","RESEARCH_API_KEY","OPENAI_API_KEY")}
             web_env["QUANT_API_ORIGIN"] = api_origin
             # Isolate the running package from subsequent Next.js build cleanups.
             runtime = Path(temp)/"web"

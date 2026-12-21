@@ -2,7 +2,7 @@
 import {useState,useEffect,useRef,ReactNode} from "react"
 import {usePathname} from "next/navigation"
 import {Activity,LayoutDashboard,Database,BookOpen,ScanLine,FlaskConical,Wallet,Workflow,History,BrainCircuit,Bell,
-  HeartPulse,Settings2,PanelLeft,Search,Sun,Moon,ShieldAlert,LogOut,Sparkles,X,Star,ArrowUpRight,ClipboardList} from "lucide-react"
+  HeartPulse,Settings2,PanelLeft,Search,Sun,Moon,ShieldAlert,LogOut,Sparkles,X,Star,ArrowUpRight,ClipboardList,GitCompareArrows} from "lucide-react"
 import {Ops,Model,inr,stamp,usd,selectAccount,ratio} from "./model"
 import {Overview} from "./overview"
 
@@ -10,7 +10,7 @@ const links=[
   ["Overview","/",LayoutDashboard],["Watchlist","/operations#watch",Star],["Market imports","/market",Database],
   ["Screening","/screener",ScanLine],["Company notes","/research",BookOpen],["Committee review","/screener?tab=2",ClipboardList],
   ["Strategies","/lab",FlaskConical],["Portfolios","/paper",Wallet],["Automation","/operations#automation",Workflow],
-  ["Job history","/operations#history",History],["Learning center","/operations#learning",BrainCircuit],
+  ["Trial Center","/trials",GitCompareArrows],["Job history","/operations#history",History],["Learning center","/operations#learning",BrainCircuit],
   ["Incidents","/operations#alerts",Bell],["System health","/operations#health",HeartPulse],["Preferences","/operations#settings",Settings2]
 ] as const
 
@@ -82,6 +82,7 @@ export default function Shell({children}:{children:ReactNode}){
     }catch{warn("Operations unavailable. Displayed values may be stale.")}
   }
   useEffect(()=>{
+    if(path==="/real")return
     theme(localStorage.getItem("aqTheme")==="light");fold(localStorage.getItem("aqFold")==="yes")
     const change=()=>{locate(location.pathname+location.search+location.hash);toggle(false)}
     change();refresh()
@@ -107,12 +108,14 @@ export default function Shell({children}:{children:ReactNode}){
   const a=data?.current
   const health=data?.health.filter(x=>x.online).length||0
   const value=data?{data,busy,send}:null
+  if(path==="/real")return <>{children}</>
   return <Ops.Provider value={value}><div className={data?"oq-shell"+(light?" light":"")+(small?" folded":"")+(mobile?" expanded":""):""}>
     {data&&<><aside className="oq-side"><a className="oq-logo" href="/"><Activity size={23}/><b>AI Quant Labs</b></a>
+      <select className="oq-select" aria-label="Workspace" value="Synthetic" onChange={()=>location.assign("/real")}><option>Synthetic</option><option>Real data</option></select>
       {links.map(([label,url,Icon],i)=><div key={url}>
-        {[0,2,6,8,12].includes(i)&&<small>{({0:"Workspace",2:"Research",6:"Investing",8:"Operations",12:"System"})[i]}</small>}
-        <a href={url} className={active===url||(active==="/operations"&&i===8)?"chosen":""} title={label} onClick={()=>toggle(false)}>
-          <Icon size={17}/><span>{label}</span>{i===11&&!!data.unread&&<b>{data.unread}</b>}</a></div>)}
+        {[0,2,6,8,13].includes(i)&&<small>{({0:"Workspace",2:"Research",6:"Investing",8:"Operations",13:"System"})[i]}</small>}
+        <a href={url} className={active===url||(active==="/operations"&&i===8)||(path==="/trials"&&url===path)?"chosen":""} title={label} onClick={()=>toggle(false)}>
+          <Icon size={17}/><span>{label}</span>{label==="Incidents"&&!!data.unread&&<b>{data.unread}</b>}</a></div>)}
       <p>Local environment<br/>Synthetic inputs only</p>
     </aside>
     {mobile&&<button className="oq-shade" aria-label="Close menu" onClick={()=>toggle(false)}/>}
@@ -123,16 +126,16 @@ export default function Shell({children}:{children:ReactNode}){
       <div className="oq-search"><Search size={15}/><input aria-label="Search paper companies" placeholder="Company or sector" value={search} onChange={e=>find(e.target.value)}/>
         {search&&<div>{data.screen.filter(s=>(s.symbol+" "+s.sector).toLowerCase().includes(search.toLowerCase())).slice(0,8).map(s=>
           <a key={s.symbol} href={"/operations?symbol="+s.symbol+"#watch"}>{s.symbol} · {s.sector}</a>)}<button onClick={()=>find("")}>Clear</button></div>}</div>
-      {a&&<select className="oq-select" aria-label="Active portfolio" value={a.id} onChange={e=>selectAccount(e.target.value)}>{data.accounts.map(r=><option value={r.id} key={r.id}>{r.name} · {r.id.slice(0,5)}</option>)}</select>}
+      {a&&path!=="/trials"&&<select className="oq-select" aria-label="Active portfolio" value={a.id} onChange={e=>selectAccount(e.target.value)}>{data.accounts.map(r=><option value={r.id} key={r.id}>{r.name} · {r.id.slice(0,5)}</option>)}</select>}
       <span className="oq-spacer"/>
       <button title="Ask Astra" aria-label="Open Astra assistant" className="good" onClick={()=>show(!assistant)}><Sparkles size={18}/></button>
       <a aria-label="View incidents" className="oq-bell" href="/operations#alerts"><Bell size={17}/>{!!data.unread&&<b>{data.unread}</b>}</a>
       <button title="Change theme" aria-label="Change theme" onClick={()=>{theme(!light);localStorage.setItem("aqTheme",!light?"light":"dark")}}>{light?<Moon size={17}/>:<Sun size={17}/>}</button>
       <button title="Sign out" aria-label="Sign out" onClick={async()=>{if(await send("logout"))location.replace("/")}}><LogOut size={17}/></button>
     </div>
-    <div className="oq-strip"><strong>● Paper</strong><span>{a?.day||"No session"} · {a?.day?(a.fresh?"Fresh":"Stale"):"Synthetic"}</span>
+    <div className="oq-strip"><strong>● Paper</strong><span>{path==="/trials"?"Synthetic forward trial":(a?.day||"No session")+" · "+(a?.day?(a.fresh?"Fresh":"Stale"):"Synthetic")}</span>
       <a href="/operations#health">{health}/2 services</a><a href="/operations#settings">Sim. {usd(data.budget.today)} / {usd(data.budget.daily)}</a>
-      {a&&<button className="oq-stop" disabled={busy} aria-label="Stop selected portfolio" onClick={()=>send("paper/halt",{account:a.id,reason:"Global emergency stop"})}><ShieldAlert size={14}/>{a.halt?"Halted":"Stop "+a.name.slice(0,20)}</button>}</div>
+      {a&&path!=="/trials"&&<button className="oq-stop" disabled={busy} aria-label="Stop selected portfolio" onClick={()=>send("paper/halt",{account:a.id,reason:"Global emergency stop"})}><ShieldAlert size={14}/>{a.halt?"Halted":"Stop "+a.name.slice(0,20)}</button>}</div>
     {assistant&&<Assistant data={data} close={()=>show(false)}/>}
     {result&&<button className="oq-toast" onClick={()=>notify("")}>{result} ×</button>}
     </>}

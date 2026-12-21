@@ -54,6 +54,7 @@ def state(c,uid=None):
         m.id AS approval,m.expires,a.policy->>'capital' AS capital
         FROM paper_accounts a LEFT JOIN ops_plans p ON a.id=p.account
         LEFT JOIN paper_approvals m ON a.id=m.account AND m.revoked IS NULL
+        WHERE a.id NOT IN (SELECT account FROM trial_portfolios)
         ORDER BY a.created DESC""")
     current=next((r for r in accounts if r["id"]==uid),accounts[0] if accounts else None)
     uid=current["id"] if current else None
@@ -74,7 +75,10 @@ def state(c,uid=None):
     candidates=rows(learning.COLUMNS+" WHERE r.account=:a ORDER BY t.id DESC LIMIT 30",a=uid)
     for candidate in candidates:
         candidate["gate"]=learning.evaluate(candidate)
-    return dict(accounts=accounts,current=current,history=history[::-1],reviews=reviews,
+    trial=query(c,"""SELECT t.id,t.name,t.state,t.completed,s.metrics FROM trials t
+        LEFT JOIN trial_sessions s ON s.trial=t.id AND s.step=t.completed-1
+        ORDER BY (t.state='Running') DESC,t.created DESC LIMIT 1""").mappings().first()
+    return dict(trial=dict(trial) if trial else None,accounts=accounts,current=current,history=history[::-1],reviews=reviews,
         screen=screen,runs=runs,alerts=alerts,candidates=candidates,
         unread=query(c,"SELECT count(*) FROM ops_alerts WHERE acknowledged IS NULL AND resolved IS NULL").scalar(),
         budget=dict(ops.usage(c)),watch=query(c,"SELECT symbol FROM ops_watch ORDER BY symbol").scalars().all(),
@@ -122,7 +126,8 @@ def router(authenticate):
     @api.post("/pause")
     def pause(body:Pause):
         with engine.begin() as c:
-            if not query(c,"SELECT 1 FROM paper_accounts WHERE id=:a FOR UPDATE",a=body.account).scalar():
+            if not query(c,"""SELECT 1 FROM paper_accounts WHERE id=:a AND id NOT IN
+                       (SELECT account FROM trial_portfolios) FOR UPDATE""",a=body.account).scalar():
                 raise HTTPException(404)
             ops.pause(c,body.account,"Operator paused scheduler")
             paper.event(c,paper.account(c,body.account),"Pause","Operator paused scheduler")

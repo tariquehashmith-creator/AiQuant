@@ -20,7 +20,8 @@ TABLES="""instruments sessions snapshots bars actions jobs imports validation ru
 market_imports market_events market_issues reports research_notes screen_profiles screen_schedule
 screen_runs screen_cache lab_strategies lab_runs lab_trials lab_reviews paper_accounts
 paper_approvals paper_sessions paper_orders paper_postings paper_events ops_plans ops_runs
-ops_alerts ops_reviews ops_candidates ops_watch ops_settings""".split()
+ops_alerts ops_reviews ops_candidates ops_watch ops_settings trials trial_portfolios
+trial_sessions trial_reviews trial_events""".split()
 
 
 def folder():
@@ -148,6 +149,12 @@ def restore(c,path):
         if t in names and col.isidentifier():
             query(c,f"""SELECT setval(pg_get_serial_sequence(:t,:col),
                 coalesce(max("{col}"),1),max("{col}") IS NOT NULL) FROM "{t}" """,t=t,col=col)
+    paired=set()
+    if "trials" in names:
+        from packages.core.trials.orchestrator import verify
+        for trial in query(c,"SELECT * FROM trials").all():
+            paired.update(a.id for a in verify(c,trial,full=True).values())
+        query(c,"UPDATE trials SET state='Paused',due=NULL,retry=NULL WHERE state='Running'")
     count=0
     if "paper_accounts" in names:
         for uid in query(c,"SELECT id FROM paper_accounts").scalars().all():
@@ -155,7 +162,7 @@ def restore(c,path):
                 raise ValueError("Ledger replay failed")
             saved=query(c,"""SELECT * FROM paper_sessions WHERE account=:a
                           ORDER BY step DESC LIMIT 1""",a=uid).first()
-            if saved:
+            if saved and uid not in paired:
                 regenerated=market.session(c,uid,saved.step,saved.scenario)
                 if saved.day!=market.day(saved.step) or regenerated!=saved.evidence:
                     raise ValueError("Stored session replay mismatch")

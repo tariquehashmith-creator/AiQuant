@@ -1,0 +1,51 @@
+.tr-view{--baseline8:#96adff;padding-bottom:60px}
+.light .tr-view{--baseline8:#445cc8}
+.tr-view .oq-box{overflow-wrap:anywhere}
+.tr-view .oq-box p+p,.tr-view .oq-box h2{margin-top:5px}
+.tr-view .oq-box h2:first-child{margin-top:0}
+.tr-view button,.tr-view a.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tr-view .tab,.tr-view .oq-stop{padding:9px 13px;font-size:13px}
+.tr-view .oq-box button.oq-primary,.tr-view .oq-box form button,.tr-view .oq-stop{margin:0}
+.tr-view .tr-actions,.tr-key,.tr-nav,.tr-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.tr-view .tr-actions select{max-width:min(265px,100%);font-size:13px}
+.tr-view form .tr-actions,.tr-view label+p{margin-top:18px}
+.tr-setup{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);align-items:start}
+.tr-setup .oq-box{padding:25px}
+.tr-setup .oq-box h2{font-size:22px;margin:8px 0}
+.tr-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tr-recipe,.tr-progress{background:linear-gradient(113deg,var(--card7) 45%,color-mix(in srgb,var(--mint) 6%,var(--card7)))}
+.tr-view .tr-modes button{display:flex;justify-content:space-between;text-align:left;border:1px solid var(--line);border-radius:10px;width:100%;padding:12px 15px;margin:8px 0}
+.tr-modes button span span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.tr-modes button[aria-pressed=true]{background:var(--chosen7);border-color:var(--mint);color:var(--mint)}
+.tr-phases{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+.tr-phases>div,.tr-estimates>div{background:var(--back7);border-radius:9px;padding:12px;font-size:13px}
+.tr-estimates{margin:16px 0}
+.tr-progress .tr-actions>b{font-size:18px}
+.tr-progress p{margin-top:4px}
+.tr-progress details{border:none;margin:8px 0 -6px;padding:0}
+.tr-progress summary{font-size:12px;color:var(--muted)}
+.tr-badge{color:var(--mint);font-size:12px;background:var(--chosen7);border-radius:20px;padding:3px 10px}
+.tr-meter{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:3px;margin:16px 0 10px}
+.tr-meter i{height:7px;background:var(--line);border-radius:2px}
+.tr-meter i.filled{background:var(--mint)}
+.tr-meter i:nth-child(10n):not(:last-child){margin-right:4px}
+.tr-nav{gap:5px 19px;border-bottom:1px solid var(--line);margin:0 0 20px}
+.tr-nav button{color:var(--muted);padding:9px 1px 12px;font-size:13px;font-weight:600;border-bottom:2px solid transparent}
+.tr-nav button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.tr-up,.tr-link,.tr-warn button{color:var(--mint)}
+.tr-down{color:#ffae97}
+.light .tr-down{color:#ac4627}
+.tr-link{font-size:13px}
+.tr-warn,.light .tr-warn[role=alert]{margin:12px 0;padding:10px 14px;background:#f6a05615;color:var(--fg7);border-left:3px solid #f6a056}
+.tr-key,.tr-kpis .oq-row{font-size:13px;color:var(--alt7)}
+.tr-key{margin:14px 0 0;gap:18px}
+.tr-key i,.tr-kpis i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.tr-kpis .oq-box strong{font-size:clamp(20px,2vw,28px)}
+.tr-tabs button{padding:6px 10px;border-radius:6px;color:var(--muted);font-size:12px}
+.tr-tabs button[aria-pressed=true]{background:var(--chosen7);color:var(--mint)}
+.tr-table{overflow:auto;max-width:100%}
+.tr-table th,.tr-table td{font-size:13px;text-align:right;padding:10px 6px}
+.tr-table :is(th,td):first-child{text-align:left;padding-left:0}
+.tr-view pre{padding:16px;background:var(--back7);border-radius:10px;overflow:auto;max-height:450px;font-size:12px}
+@media(max-width:1120px){.tr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-view .tr-two{gap:10px}.tr-nav{gap:0 12px}}
+@media(max-width:800px){.tr-setup,.tr-view .tr-two,.tr-kpis{grid-template-columns:minmax(0,1fr)}.tr-view .tr-two{row-gap:0}.tr-phases{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-meter{gap:2px}.tr-meter i:nth-child(10n):not(:last-child){margin-right:0}.tr-estimates>div{margin:5px 0}.tr-nav button{font-size:12px}.tr-setup .oq-box{padding:17px}.tr-view .tr-actions{max-width:100%}.tr-view .tr-actions select{max-width:100%}}

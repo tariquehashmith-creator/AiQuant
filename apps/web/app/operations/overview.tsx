@@ -25,6 +25,9 @@ export function Overview({data:d}:{data:Model}){
       <a className="oq-primary" href={a?"/operations#automation":"/paper"}>{a?"Manage automation":"Set up portfolio"} <ArrowUpRight size={16}/></a>
     </div>
     {a&&(a.halt||a.risk||!a.matched||!a.fresh)&&<a href="/paper" className="oq-warning">{a.halt||a.risk||"Review price freshness and reconciliation"} · Inspect portfolio →</a>}
+    {d.trial&&<a className="oq-box oq-row" href={"/trials?trial="+d.trial.id}>
+      <b>Trial Center · {d.trial.name}</b><span>{d.trial.state} · {d.trial.completed}/60 sessions</span>
+      {d.trial.metrics&&<span>Astra gap {inr(d.trial.metrics.Astra.equity-d.trial.metrics.Baseline.equity)}</span>}<ArrowUpRight size={16}/></a>}
     <div className="oq-grid metrics7">
       {[[ "Portfolio value",a?inr(a.equity):"—",a?ratio((a.equity/seed-1)*100)+" since inception":"No account"],
         ["Session P&L",inr(latest?.summary?.change),latest?.summary?.day||"Awaiting first close"],

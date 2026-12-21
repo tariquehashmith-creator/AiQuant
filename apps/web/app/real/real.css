@@ -1,0 +1,13 @@
+.real .oq-grid{align-items:start}
+.real .oq-box textarea{display:block;width:100%;background:var(--back7);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px}
+.real .oq-box p{margin-block:6px}
+.real pre{white-space:pre-wrap;max-height:360px;overflow:auto;font-size:12px}
+.real-list{max-height:570px;overflow:auto}
+.real-list button{width:100%;text-align:left}
+.real-scroll{overflow:auto}
+.real-scroll table{white-space:nowrap;width:100%}
+.real-note{color:var(--mint);padding:8px 0 14px}
+.real fieldset:disabled{opacity:.6}
+.real .oq-box fieldset{min-width:0}
+@media(min-width:961px){.real-menu{display:none}.folded .oq-side select{width:40px}}
+@media(max-width:760px){.real .oq-box fieldset input{min-width:0}.real .oq-row label{max-width:100%}}

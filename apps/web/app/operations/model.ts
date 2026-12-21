@@ -9,6 +9,7 @@ type Trial={score:number,stats:Record<string,number>,warnings:string[]}
 type Candidate={id:number,hypothesis:string,decision:string,gate:string,validation:Trial,benchmark:Trial,dev:Trial,base:Trial,
   development:string,validation_id:string,validation_status:string,dev_status:string,strategy:number}
 export type Model={accounts:Account[],current:Account|null,unread:number,alerts:Alert[],watch:string[],screen:Stock[],
+  trial?:{id:string,name:string,state:string,completed:number,metrics?:Record<string,{equity:number}>},
   actual:number,budget:{daily:number,monthly:number,today:number,month:number,severity:string[]},
   health:{service:string,at:string,online:boolean}[],
   history:{day:string,step:number,equity:number,cash:number,scenario:string,matched:boolean}[],

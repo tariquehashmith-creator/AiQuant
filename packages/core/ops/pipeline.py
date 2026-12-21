@@ -43,6 +43,7 @@ def pause(c,uid,reason):
 def configure(c,uid,mode,minutes,at,hybrid,learning,approval,now=None):
     now=now or datetime.now(IST)
     a=paper.account(c,uid)
+    paper.standalone(c,uid)
     auth=paper.approval(c,a)
     if (not auth or auth.id!=approval or auth.expires<=a.step or auth.policy!=market.POLICY
         or a.policy!=auth.policy or a.halt or not a.fresh or not ledger.matches(c,a)):

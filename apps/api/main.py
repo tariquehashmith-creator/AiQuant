@@ -15,6 +15,8 @@ from apps.api.screener import router as screen_router
 from apps.api.lab import router as lab_router
 from apps.api.paper import paper_router
 from apps.api.operations import router as operations_router
+from apps.api.trials import router as trial_router
+from apps.api.real import router as real_router
 
 
 class Auth(BaseSettings):
@@ -81,6 +83,8 @@ def authenticate(password):
 
 app.include_router(paper_router(authenticate), dependencies=[Depends(operator)])
 app.include_router(operations_router(authenticate), dependencies=[Depends(operator)])
+app.include_router(trial_router(authenticate), dependencies=[Depends(operator)])
+app.include_router(real_router(authenticate), dependencies=[Depends(operator)])
 
 
 @app.post("/login")

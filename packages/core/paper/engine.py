@@ -8,11 +8,17 @@ from . import ledger, market
 from .market import POLICY, UNIVERSE, VERSION, day, quote
 
 
-def account(c, uid):
-    row = query(c,"SELECT * FROM paper_accounts WHERE id=:a FOR UPDATE",a=uid).mappings().first()
+def account(c, uid, *, lock=True):
+    row = query(c,"SELECT * FROM paper_accounts WHERE id=:a"+(" FOR UPDATE" if lock else ""),
+                a=uid).mappings().first()
     if not row:
         raise ValueError("Unknown paper portfolio")
     return SimpleNamespace(**row)
+
+
+def standalone(c, uid):
+    if query(c,"SELECT 1 FROM trial_portfolios WHERE account=:a",a=uid).scalar():
+        raise ValueError("Manage paired accounts in Trial Center")
 
 
 def event(c,a,kind,reason,intent=None):
@@ -39,6 +45,7 @@ def approve(c, uid, name, fingerprint, expected, previous=None):
         VALUES(:a,:name,:policy,:n,:n,:n) ON CONFLICT(id) DO NOTHING RETURNING id""",
         a=uid,name=name.strip(),policy=json.dumps(POLICY),n=capital).scalar()
     a = account(c,uid)
+    standalone(c,uid)
     if a.policy!=POLICY or a.name!=name.strip() or a.step!=expected:
         raise ValueError("Portfolio or session changed. Refresh before approving.")
     old = approval(c,a)
@@ -235,9 +242,11 @@ def execute(c,a,mandate,bars,missed):
             finish(c,a,order,"Partial",limit_reason+" · remainder cancelled")
 
 
-def advance(c,uid,step,scenario,*,automatic=False):
+def advance(c,uid,step,scenario,*,automatic=False,paired=None):
     from packages.core.ops.pipeline import Cycle,alert,pause
     a = account(c,uid)
+    if paired is None:
+        standalone(c,uid)
     if step<=a.step:
         previous = query(c,"SELECT scenario FROM paper_sessions WHERE account=:a AND step=:t",
                          a=uid,t=step).scalar()
@@ -246,14 +255,14 @@ def advance(c,uid,step,scenario,*,automatic=False):
         return
     if step!=a.step+1 or scenario not in market.SCENARIOS:
         raise ValueError("Invalid next session")
-    cycle=Cycle(c,a,step,automatic)
+    cycle=paired or Cycle(c,a,step,automatic)
     if not reconcile(c,a):
         alert(c,a.id,"stop","Critical",a.halt)
         pause(c,a.id,"Ledger mismatch")
         store(c,a)
         return
     mandate = approval(c,a)
-    bars = market.session(c,uid,step,scenario)
+    bars = paired.bars if paired else market.session(c,uid,step,scenario)
     a.step = step
     a.fresh = all(b["as_of"]==step and b["open"] and b["close"] for b in bars.values())
     cycle.stage("Ingest and validate")
@@ -270,9 +279,12 @@ def advance(c,uid,step,scenario,*,automatic=False):
     a.peak = max(a.peak,value)
     cycle.inspect(a,bars,mandate)
     try:
-        review = market.review(step,bars,a.positions,scenario=="Research outage")
+        outage = scenario=="Research outage" and (not paired or paired.hybrid)
+        review = market.review(step,bars,a.positions,outage)
         cycle.overlay(review,a,scenario)
     except Exception:
+        if paired:
+            raise
         review = dict(status="Research unavailable",proposals=[],roles={})
     if review["status"]=="Research unavailable":
         event(c,a,"Research unavailable","Monitoring and reconciliation continue")
@@ -294,6 +306,7 @@ def advance(c,uid,step,scenario,*,automatic=False):
 
 def control(c,uid,action,reason,order_id=None):
     a = account(c,uid)
+    standalone(c,uid)
     if action=="halt":
         a.halt = "Emergency stop"
         cancel_all(c,a,"Emergency stop")
