@@ -57,6 +57,7 @@ export default function Page(){
       const result=await api(path,password?{password}:{},path==="runs"?crypto.randomUUID():undefined)
       show(undefined);select(result?.id||"");setFilter("All")
       sign(path!=="logout")
+      window.dispatchEvent(new Event("aqRefresh"))
     }catch(e){warn((e as Error).message)}finally{setPending(false)}
   }
 
@@ -73,7 +74,7 @@ export default function Page(){
   const counts=(value:string)=>run?.rows.filter(row=>row.result===value).length||0
   return <><header><div className="wrap flex items-center justify-between">{brand}
     <span className="pill"><ShieldCheck size={15}/> Paper mode</span>
-    <button aria-label="Sign out" onClick={()=>act("logout")}><LogOut size={18}/></button>
+    <button aria-label="Exit demo" onClick={()=>act("logout")}><LogOut size={18}/></button>
   </div></header>
   <main className="wrap">
     <div className="flex items-center gap-4 flex-wrap mb-8">
@@ -83,6 +84,7 @@ export default function Page(){
       <a className="good" href="/research">Company research →</a>
       <a className="good" href="/screener">Stock screener →</a>
       <a className="good" href="/lab">Strategy lab →</a>
+        <a className="good" href="/paper">Paper portfolio →</a>
       <Button disabled={pending||run?.status==="queued"} onClick={()=>act("runs")}><Play size={15} fill="currentColor"/>Run check</Button>
     </div>
     {error&&<p role="alert">{error}</p>}

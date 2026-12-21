@@ -15,4 +15,5 @@ playwright-report/
 *.key
 data/
 backups/
+*.aqb
 next-env.d.ts

@@ -85,6 +85,13 @@ def main(smoke, web_port, build=Path("apps/web/.next")):
             secret.unlink()
         if smoke:
             os.environ["RESEARCH_ENABLED"] = "false"
+            os.environ.update(AIQUANT_BACKUP_DIR=str(Path(temp).resolve()/"recovery"),
+                              AIQUANT_RECOVERY_KEY_FILE=str(Path(temp).resolve()/"recovery.key"),
+                              AIQUANT_REVIEW_DIR=str(Path(temp).resolve()/"synthetic-review"))
+        else:
+            for name in ("AIQUANT_BACKUP_DIR","AIQUANT_RECOVERY_KEY_FILE"):
+                if config.get(name):
+                    os.environ[name]=config[name]
         ctl = [BIN/"pg_ctl.exe", "-D", pg]
         services = []
         sp.run(ctl+["-l", pg/"server.log", "-o", f"-p {port} -h 127.0.0.1", "start"],check=True)

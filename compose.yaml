@@ -29,6 +29,8 @@ services:
       retries: 20
   migrate:
     <<: *core
+    volumes:
+      - recovery:/app/.local
     command: python -m alembic upgrade head
   api:
     <<: *core
@@ -47,6 +49,8 @@ services:
       retries: 6
   worker:
     <<: *core
+    volumes:
+      - recovery:/app/.local
     depends_on: *ready
     command: python -m workers.main worker
     restart: on-failure
@@ -87,3 +91,4 @@ networks:
   local: {}
 volumes:
   pgdata: {}
+  recovery: {}

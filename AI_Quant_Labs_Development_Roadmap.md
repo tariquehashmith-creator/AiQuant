@@ -6,9 +6,9 @@ Build a daily research and paper trading system for Indian equities. For every d
 
 **First usable release by week 6** — Select a company and date, inspect the financial evidence and read a cited Astra research note.  
 **First complete paper portfolio by week 16** — Run a scheduled cycle from fresh data through simulated fills, reconciliation and review.  
-**Evaluation from week 17** — Collect forward results for at least 60 trading sessions. Treat this as an operational trial. A short trial cannot establish profitability.
+**Evaluation from week 17** — Run at least 60 forward paper sessions on synthetic data to test operations. Evaluate real market data and live model behavior separately after M8.
 
-These are estimates for one experienced full-time developer with access to permitted data. Data licensing, hardware, API access and broker onboarding can extend the schedule. All limits and budgets below are proposed defaults.
+**Build order after M5** — M6 → M7 → M8 → M5.5. Use local PostgreSQL, synthetic inputs and scripted Astra responses through M8. The NSE and paid model targets below apply from M5.5. Data licensing and provider access can affect the integration schedule.
 
 ## 1. Release scope
 
@@ -57,7 +57,7 @@ Work in sequence. Each milestone ends with a runnable demo, test results, setup 
 
 ### M4 · Weeks 7–8 · Research committee and screening
 
-Use local PostgreSQL, synthetic market history and scripted model responses through M5. Compare committee and single-analyst workflows on the same fixtures. Defer conclusions about model quality and market performance until the post-M5 integration phase.
+Compare committee and single-analyst workflows on the same fixtures. Defer conclusions about model quality and market performance until M5.5 supplies the required real-world evidence.
 
 - [x] Calculate liquidity, momentum, volatility and fundamental ratios in Python. Rank eligible stocks locally. Start with up to five research candidates per day, subject to cost.
 - [x] Use LangGraph to coordinate analyst, challenger and decision roles. Require a cited thesis, contrary evidence, uncertainty, expiry and a reason to abstain. Record disagreements.
@@ -81,44 +81,49 @@ The [M5 strategy lab guide](docs/M5-strategy-lab.md) describes the synthetic bas
 
 **Astra evaluation caveat** — A model may already know historical outcomes. Keep historical AI commentary separate from verified quantitative results. Record fresh, timestamped Astra decisions prospectively before observing outcomes.
 
-### M5.5 · After M5 and before M6 · Real data and infrastructure
+### M6 · Weeks 12–14 · Risk controls and paper execution
+
+- [x] Give the scripted Astra roles the paper portfolio and validated synthetic research. Request proposed target weights, reasons and expiry. Calculate quantities and validate available cash independently in Python.
+- [x] For simulation, start with a 10% maximum per issuer and 25% per sector. Leave excess cash idle. Block new exposure after a 2% daily equity loss or 8% peak-to-trough decline pending review. These test settings cannot guarantee protection against losses.
+- [x] Track proposed, rejected, queued, partially filled, filled, cancelled and expired orders. Use a unique order key and transactional cash reservations. Reconcile cash and positions from the ledger every session.
+- [x] Add a persistent emergency stop, stale-price guard, order expiry, daily loss alerts and a visible explanation for every veto. Keep monitoring and reconciliation running during an AI outage.
+
+The [paper portfolio walkthrough](docs/M6-paper.md) covers the frozen synthetic mandate, operator approval, manual session controls, fault scenarios and recovery. M7 will schedule the same session processing.
+
+**Pass when** retries, restarts and duplicate scheduler events create at most one order per intent. Tests demonstrate partial fills, gaps, insufficient cash, limit breaches and a stop that survives restart. Unexplained ledger differences block new orders.
+
+### M7 · Weeks 15–16 · Operations and learning
+
+- [x] Finish the overview, evidence viewer, strategy comparison, decision journal, exposure, paper orders and API spend screens. Show data freshness and paper mode prominently.
+- [x] Schedule ingestion after each synthetic session, then validation, screening, scripted review, risk checks and queuing. Simulate against the next eligible session. Reconcile before the next cycle.
+- [x] Connect alerts for missing data, cost limits, failed jobs and ledger mismatches. Back up PostgreSQL, raw files and configuration. Restore into an empty database and replay a stored day.
+- [ ] Restore to a clean machine from a separate device. Replay a stored day, match the ledger and record elapsed recovery time.
+- [x] Generate a weekly Astra review of missed opportunities, errors and costs. Store proposed changes in a separate experiment queue. Require regression tests and approval for promotion.
+
+The [M7 operations guide](docs/M7-operations.md) documents the local rehearsal, manual activation, retry policy, incident handling and recovery procedure. A separate clean-machine exercise with an off-device archive remains a deployment check.
+
+**Pass when** five consecutive replay sessions complete unattended, a deliberately failed session recovers without duplicate trades, and the restored ledger matches the original.
+
+### M8 · Week 17 onward · Synthetic forward paper trial
+
+Run the baseline and scripted Astra strategy side by side for at least 60 synthetic trading sessions with identical starting cash, costs, timestamps and risk limits. Freeze each strategy version. Reveal fresh synthetic inputs one session at a time, keeping the M5 final period separate. Log every eligible day, including abstentions and outages.
+
+| Weekly review | Release criterion |
+|---|---|
+| Reliability | Every session reconciled or explicitly halted. Zero duplicate fills and zero unresolved cash discrepancies. |
+| Evidence | Every proposal links to timestamped inputs, model output, strategy version and risk decision. |
+| Cost | Test limits using simulated charges. Report them separately from actual provider spend, which stays at zero. |
+| Value | Compare net results, drawdown, turnover and blocked errors on fixtures. Use the results to assess operational behavior only. |
+| Decision | Continue, revise or retire. Extend the trial when evidence is weak. No automatic promotion to live trading. |
+
+### M5.5 · After M8 · Real data and infrastructure
 
 - [ ] Connect Supabase, apply the migrations and verify access controls. Keep local PostgreSQL for development and isolate synthetic records from real data.
 - [ ] Confirm provider permissions, then load daily open, high, low, close and volume history for the initial 10 NSE stocks. Include the trading calendar and corporate actions. Schedule daily updates.
 - [ ] Check extraction, units, calculations and page references against permitted real issuer filings. Flag or withhold discrepancies.
 - [ ] Verify OpenAI account access, pricing, spending limits and processing rights before an operator-approved live research test. Compare committee results with the single-analyst baseline.
 
-**Pass when** a permitted dataset supports a reproducible screen and backtest, each research figure traces to its source, and the approved model run records usage and cost. Recheck the M6–M8 schedule when integration timing is known.
-
-### M6 · Weeks 12–14 · Risk controls and paper execution
-
-- [ ] Give Astra the current portfolio and validated research. Request proposed target weights, reasons and expiry. Calculate quantities and validate available cash independently in Python.
-- [ ] For simulation, start with a 10% maximum per issuer and 25% per sector. Leave excess cash idle. Block new exposure after a 2% daily equity loss or 8% peak-to-trough decline pending review. These are test settings, not guarantees against losses.
-- [ ] Track proposed, rejected, queued, partially filled, filled, cancelled and expired orders. Use a unique order key and transactional cash reservations. Reconcile cash and positions from the ledger every session.
-- [ ] Add a persistent emergency stop, stale-price guard, order expiry, daily loss alerts and a visible explanation for every veto. Keep monitoring and reconciliation running during an AI outage.
-
-**Pass when** retries, restarts and duplicate scheduler events create at most one order per intent. Tests demonstrate partial fills, gaps, insufficient cash, limit breaches and a stop that survives restart. Unexplained ledger differences block new orders.
-
-### M7 · Weeks 15–16 · Operations and learning
-
-- [ ] Finish the overview, evidence viewer, strategy comparison, decision journal, exposure, paper orders and API spend screens. Show data freshness and paper mode prominently.
-- [ ] Schedule ingestion after the exchange session, then validation, screening, Astra review, risk checks and queuing. Simulate against the next eligible market data. Reconcile before the next cycle.
-- [ ] Connect alerts for missing data, cost limits, failed jobs and ledger mismatches. Back up PostgreSQL, raw files and configuration. Restore to a clean machine and replay a stored day.
-- [ ] Generate a weekly Astra review of missed opportunities, errors and costs. Store proposed changes in a separate experiment queue. Require regression tests and approval for promotion.
-
-**Pass when** five consecutive replay sessions complete unattended, a deliberately failed session recovers without duplicate trades, and the restored ledger matches the original.
-
-### M8 · Week 17 onward · Forward paper trial
-
-Run the baseline and Astra-assisted strategy side by side with identical starting cash, costs, timestamps and risk limits. Freeze each strategy version. Log every eligible day, including abstentions and outages.
-
-| Weekly review | Release criterion |
-|---|---|
-| Reliability | Every session reconciled or explicitly halted. Zero duplicate fills and zero unresolved cash discrepancies. |
-| Evidence | Every proposal links to timestamped inputs, model output, strategy version and risk decision. |
-| Cost | No unapproved budget overruns. Report cost per completed note and per decision. |
-| Value | Compare net results, drawdown, turnover and blocked errors. Inspect whether Astra improves on the baseline after costs. |
-| Decision | Continue, revise or retire. Extend the trial when evidence is weak. No automatic promotion to live trading. |
+**Pass when** a permitted dataset supports a reproducible screen and backtest, each research figure traces to its source, and the approved model run records usage and cost. Keep M8 fixture results separate from any evaluation using real inputs.
 
 ## 3. Implementation reference
 
@@ -174,7 +179,7 @@ Use the configurable model ID gpt-6.3-astra. Verify account access and pricing b
 
 Reserve a worst-case amount before each request using input size and a capped output allowance. Reconcile actual billable usage afterward. Persist reservations across retries and restarts. Stop new calls when either cap would be exceeded. Never treat a missing response as free.
 
-## 4. Optional live integration after the trial
+## 4. Optional broker integration after M5.5
 
 Plan a separate engineering release. Broker and regulatory review determine its schedule.
 

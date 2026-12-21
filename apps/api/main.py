@@ -13,6 +13,8 @@ from apps.api.market import router as market_router
 from apps.api.research import router as research_router
 from apps.api.screener import router as screen_router
 from apps.api.lab import router as lab_router
+from apps.api.paper import paper_router
+from apps.api.operations import router as operations_router
 
 
 class Auth(BaseSettings):
@@ -63,19 +65,30 @@ def health():
     return {"mode": "paper"}
 
 
-@app.post("/login")
-def login(body: Credentials, response: Response):
+def authenticate(password):
     salt, expected = auth.operator_hash.split(":")
     with engine.begin() as c:
         query(c, "LOCK TABLE failures IN EXCLUSIVE MODE")
         query(c, "DELETE FROM failures WHERE at<now()-interval '1 minute'")
         if query(c, "SELECT count(*) FROM failures").scalar() >= 5:
             raise HTTPException(429)
-        key = hashlib.pbkdf2_hmac("sha256", body.password.encode(), bytes.fromhex(salt), 600000)
+        key = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 600000)
         if not hmac.compare_digest(key.hex(), expected):
             query(c, "INSERT INTO failures DEFAULT VALUES")
-            response.status_code = 401
-            return {"error": "Invalid password"}
+            return False
+    return True
+
+
+app.include_router(paper_router(authenticate), dependencies=[Depends(operator)])
+app.include_router(operations_router(authenticate), dependencies=[Depends(operator)])
+
+
+@app.post("/login")
+def login(body: Credentials, response: Response):
+    if not authenticate(body.password):
+        response.status_code = 401
+        return {"error": "Invalid password"}
+    with engine.begin() as c:
         token = secrets.token_urlsafe(32)
         query(c, "DELETE FROM logins WHERE expires<=now()")
         query(c, "INSERT INTO logins VALUES(:key,now()+interval '8 hours')", key=digest(token))

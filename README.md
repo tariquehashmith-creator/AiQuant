@@ -1,6 +1,10 @@
-# AI Quant Labs | M1–M5
+# AI Quant Labs | M1–M7
 
-Local paper-only dashboard, manual CSV workspace, cited company research, synthetic stock screener and strategy lab. No broker or external market feed. Paid research is disabled by default.
+Local paper-only operations dashboard, manual CSV workspace, cited company research, synthetic stock screener, strategy lab and paper portfolio. No broker or external market feed. Paid research is disabled by default.
+
+**Upgrading from M6** — Stop the older launcher with Ctrl+C and preserve the stopped database and paired private settings. On an existing installation, follow the staging commands below to update dependencies and rebuild if needed. Read the [M7 operations and recovery guide](docs/M7-operations.md) before choosing a backup directory and separate key location. Restart **Start AI Quant Labs.cmd** to create an encrypted pre-migration backup and apply migration 007. Existing paper accounts stay manual. Open [Automation](http://127.0.0.1:3001/operations#automation) to select a schedule and explicitly enable optional scripted review or weekly research.
+
+**Upgrading from M5** — Stop the launcher with Ctrl+C. Back up the stopped local database and keep its paired .env private. Rebuild the web app when updating from source. Restart **Start AI Quant Labs.cmd** to apply migration 006. Open [Paper portfolio](http://127.0.0.1:3001/paper) to review the synthetic mandate. Approval and each session advance are manual. See the [M6 walkthrough](docs/M6-paper.md) for controls, assumptions and recovery.
 
 **Upgrading from M4** — Stop the launcher with Ctrl+C and back up the stopped database and paired .env privately. Update Python and web dependencies and build with the staging commands below. Start **Start AI Quant Labs.cmd** to apply migration 005. Open [Strategy lab](http://127.0.0.1:3001/lab), choose **Use momentum baseline**, then **Run backtest**. The [M5 guide](docs/M5-strategy-lab.md) covers the simulation, research workflow and protected final period.
 

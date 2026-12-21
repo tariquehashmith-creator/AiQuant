@@ -17,6 +17,15 @@ def pulse(service):
 
 
 def schedule():
+    with engine.begin() as c:
+        if not query(c,"SELECT pg_try_advisory_xact_lock(70101)").scalar():
+            return
+        scheduled_work()
+
+
+def scheduled_work():
+    from packages.core.ops.pipeline import schedule_due as schedule_paper
+    schedule_paper()
     day = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     enqueue(f"daily-demo-{day}")
     schedule_due()
@@ -25,23 +34,23 @@ def schedule():
 
 def main(task):
     if task == "scheduler":
-        with engine.connect() as lock:
-            if not query(lock, "SELECT pg_try_advisory_lock(70101)").scalar():
-                raise SystemExit("Scheduler already active")
-            lock.commit()
-            schedule()
-            scheduler = BlockingScheduler(timezone="Asia/Kolkata")
-            scheduler.add_job(schedule, "interval", seconds=15, max_instances=1)
-            scheduler.start()
+        scheduler = BlockingScheduler(timezone="Asia/Kolkata")
+        scheduler.add_job(schedule, "interval", seconds=15, max_instances=1,
+                          next_run_time=datetime.now(ZoneInfo("Asia/Kolkata")))
+        scheduler.start()
     elif task == "worker":
         from packages.core.lab.jobs import lab_loop
+        from packages.core.ops.pipeline import process,run_loop
+        from packages.core.ops.recovery import backup_one
+        Thread(target=run_loop,args=(process,),name="paper",daemon=True).start()
+        Thread(target=run_loop,args=(backup_one,5),name="recovery",daemon=True).start()
         for slot in range(2):
             Thread(target=lab_loop,name=f"lab-{slot}",daemon=True).start()
-        while True:
+        def work():
             pulse("worker")
             demo = process_one()
-            if not process_screen() and not demo:
-                time.sleep(1)
+            return process_screen() or demo
+        run_loop(work,1)
     elif task == "seed":
         schedule()
     elif task == "check":

@@ -41,7 +41,10 @@ export default function Lab(){
     const state:Setup=await api("")
     configure(state);edit(state.templates[0]);select(state.versions[0]?.id||0)
     const list=await refresh()
-    if(list.length&&["queued","running"].includes(list[0].status))await load(list[0].id)
+    const params=new URLSearchParams(location.search),tab=Number(params.get("tab")),runId=params.get("run")
+    if(runId){await load(runId);open(3)}
+    else if(tab>0&&tab<names.length)open(tab)
+    else if(list.length&&["queued","running"].includes(list[0].status))await load(list[0].id)
   })},[])
   useEffect(()=>{
     if(!pending||!current)return

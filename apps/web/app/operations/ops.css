@@ -1,0 +1,118 @@
+.oq-shell{--side7:216px;--card7:#101b25;--back7:#091119;--fg7:#eef5fd;--hover7:#172935;--chosen7:#103730;--alt7:#98aebf;padding-left:var(--side7);min-height:100vh;color:var(--fg7);background:var(--back7)}
+.oq-shell.folded{--side7:66px}
+.oq-shell.light{color-scheme:light;--card7:white;--back7:#eff4f7;--fg7:#153047;--mint:#006e60;--line:#cddae3;--hover7:#e7eff4;--chosen7:#d3f2eb;--muted:#50677c;--alt7:#425e76}
+.oq-shell .oq-content header{display:none}
+.oq-shell .oq-content main{padding-top:24px}
+.oq-shell .oq-content .wrap{width:min(1310px,94%)}
+.oq-side{display:flex;flex-direction:column;position:fixed;z-index:43;left:0;top:0;width:var(--side7);height:100dvh;padding:16px 12px;overflow:auto;background:var(--card7);border-right:1px solid var(--line)}
+.oq-side a{display:flex;gap:11px;align-items:center;padding:9px 11px;border-radius:8px;font-size:13px;color:var(--alt7);font-weight:500}
+.oq-side a svg{flex-shrink:0}
+.oq-side .oq-logo{font-size:17px;font-weight:650;color:var(--fg7);margin-bottom:8px;letter-spacing:-.45px}
+.oq-logo svg{color:var(--mint)}
+.oq-side small{font-size:10px;color:var(--muted);margin:18px 11px 5px;letter-spacing:1.45px;text-transform:uppercase}
+.oq-side a:hover,.oq-search a:hover{background:var(--hover7)}
+.oq-side .chosen,.oq-choice button[aria-pressed=true]{background:var(--chosen7);color:var(--mint)}
+.oq-side p{padding:18px 11px 0;margin-top:auto;font-size:12px}
+.oq-side a:not(.oq-logo) b,.oq-bell b{font-size:10px;color:#10211d;background:#6ae0c5;padding:1px 5px;border-radius:20px;margin-left:auto}
+.oq-top,.oq-strip,.oq-search,.oq-row,.oq-item,.oq-primary,.oq-stop,.oq-choice,.oq-chips{display:flex;align-items:center;gap:12px;min-width:0}
+.oq-top,.oq-strip{background:var(--card7);border-bottom:1px solid var(--line);position:sticky;z-index:32;top:0;height:62px;padding:0 3%;gap:20px}
+.oq-top button,.oq-bell{padding:5px;flex-shrink:0}
+.oq-bell{position:relative}
+.oq-bell b{position:absolute;right:-7px;top:-5px}
+.oq-spacer{margin-right:auto}
+.oq-search{position:relative;background:var(--back7);border:1px solid var(--line);border-radius:8px;padding:0 12px;color:var(--muted);width:min(320px,32%)}
+.oq-search input{background:none!important;border:none;padding:8px 0;width:100%;font-size:13px;color:var(--fg7)}
+.oq-search>div{position:absolute;top:42px;left:0;background:var(--card7);border:1px solid var(--line);padding:10px;width:240px;box-shadow:0 16px 36px #0003;border-radius:10px}
+.oq-search a{display:block;padding:8px}
+.oq-select{font-size:12px;max-width:200px;padding:6px}
+.oq-strip{height:auto;min-height:37px;top:62px;z-index:29;flex-wrap:wrap;gap:5px 24px;font-size:12px;color:var(--muted);padding-block:5px}
+.oq-strip strong,.oq-strip a:hover{color:var(--mint)}
+.oq-stop,.oq-warning,.oq-error{color:#ffb69b;background:#452732;border-radius:6px}
+.oq-stop{margin-left:auto;gap:6px;padding:4px 10px}
+.oq-warning,.oq-error{display:block;padding:12px 16px;margin-bottom:16px}
+.oq-view{width:min(1310px,94%);margin:auto;padding:26px 0 4px;overflow-wrap:anywhere}
+.oq-row,.oq-item{justify-content:space-between;flex-wrap:wrap}
+.oq-title{margin-bottom:20px}
+.oq-title h1{font-size:clamp(26px,3vw,32px);margin:5px 0}
+.oq-primary{background:#65dfc5;color:#062f2b;display:inline-flex;justify-content:center;gap:10px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:650}
+.oq-view button:disabled{opacity:.45;cursor:default}
+.oq-grid{display:grid;gap:16px}
+.metrics7{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wide7{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+.triple7{grid-template-columns:repeat(3,minmax(0,1fr))}
+.oq-box{background:var(--card7);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;min-width:0}
+.oq-box strong{display:block;font-size:clamp(18px,1.7vw,25px);letter-spacing:-.6px;font-weight:600;margin:4px 0}
+.oq-view h2{font-size:17px;font-weight:600}
+.oq-box h3,.oq-drawer h3{font-size:15px;font-weight:600;margin:16px 0 8px}
+.oq-box h2+p,.oq-box small+h2{margin-top:6px}
+.oq-item,.oq-entry,.oq-box details{padding:13px 0;border-top:1px solid var(--line);font-size:13px}
+.oq-item:first-of-type,.oq-entry:first-of-type,.oq-box details:first-of-type{margin-top:12px}
+.oq-item p{flex:1;font-size:12px}
+.oq-item b,.oq-row b{font-weight:600}
+.oq-box summary{cursor:pointer;color:var(--mint);margin-bottom:6px}
+.oq-box a.good{display:inline-block;margin-top:10px;font-size:13px}
+.oq-box label{display:block;color:var(--alt7);font-size:13px;font-weight:500;margin:16px 0 5px}
+.oq-box label input:not([type=checkbox]){display:block;width:min(100%,380px);margin-top:6px}
+.oq-box input[type=checkbox]{accent-color:#51cbb6;margin-right:5px}
+.oq-box form,.oq-box button.oq-primary,.oq-box form button{margin-top:12px}
+.oq-choice,.oq-chips{flex-wrap:wrap;gap:6px;margin:16px 0}
+.oq-chips span,.oq-choice button{border:1px solid var(--line);background:var(--back7);border-radius:8px;font-size:12px;padding:7px 13px}
+.oq-choice button[aria-pressed=true]{border-color:var(--mint)}
+.oq-alloc{font-size:12px;margin-top:12px}
+.oq-track{background:var(--line);height:6px;border-radius:6px;overflow:hidden;margin-top:5px}
+.oq-track>div{height:100%;border-radius:6px}
+.oq-empty{display:flex;flex-direction:column;gap:9px;align-items:center;text-align:center;justify-content:center;min-height:205px;background:linear-gradient(135deg,var(--back7),transparent);border-radius:10px;padding:16px;margin-top:12px}
+.oq-empty svg{color:var(--mint)}
+.oq-drawer{position:fixed;right:0;top:0;height:100dvh;width:min(380px,96%);background:var(--card7);border-left:1px solid var(--line);z-index:55;padding:22px;box-shadow:-20px 0 40px #0004;overflow:auto}
+.oq-answer{background:var(--chosen7);border-radius:12px;padding:16px;margin:15px 0}
+.oq-drawer .tab{margin:4px}
+.oq-drawer form{margin:22px 0}
+.oq-drawer input{flex:1;min-width:0}
+.oq-toast{position:fixed;z-index:50;bottom:24px;right:20px;padding:12px 18px;max-width:90%;background:var(--chosen7);border:1px solid var(--mint);border-radius:10px;box-shadow:0 5px 30px #0003}
+.light :is(input,select,pre,.tab,.panel,.rulebox,.version,.labnums>div,.note,.labnote,.limits>div,.pill){color:var(--fg7)!important;background:var(--card7)!important;border-color:var(--line)!important}
+.light .tab[aria-pressed=true],.light .oq-content nav button[aria-pressed=true]{color:var(--mint)!important;background:var(--chosen7)!important}
+.light .oq-content :is(p,label,summary,nav button){color:var(--muted)!important}
+.light .oq-content button.inline-flex{background:#65dfc5}
+.light .bad,.light [role=alert]{color:#ac4627}
+.light .oq-content .notice{background:#ffecd8;color:#763508}
+.light .oq-content .recharts-tooltip-wrapper{color:#172634}
+.light .oq-content :is(.controls,.ref,.company:hover,.version:hover),.light .lab tr:hover td{background:var(--hover7)!important;color:var(--fg7)}
+.light .oq-content .recharts-default-tooltip{background:white!important;color:var(--fg7)!important}
+.light .oq-content .recharts-tooltip-item{color:var(--fg7)!important}
+.oq-shell .oq-content .strategy nav{top:112px}
+@media(max-width:880px){.oq-shell .oq-content .strategy nav{top:auto}}
+@media(min-width:961px){
+ .folded .oq-side :is(span,b,p,small){display:none}
+ .folded .oq-side a{margin-bottom:4px}
+}
+@media(max-width:1120px){
+ .metrics7{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .triple7{grid-template-columns:minmax(0,1fr)}
+ .oq-grid{row-gap:0}
+}
+@media(max-width:960px){
+ .oq-shell{padding-left:0}
+ .oq-side{display:none;width:225px}
+ .expanded .oq-side{display:flex}
+ .oq-shade{position:fixed;inset:0;background:#0009;z-index:42}
+ .oq-top{gap:10px}
+}
+@media(max-width:760px){
+ .wide7{grid-template-columns:minmax(0,1fr)}
+ .oq-top{gap:7px;padding:0 10px}
+ .oq-top button,.oq-bell{padding:4px}
+ .oq-select{max-width:95px}
+ .oq-strip{gap:5px 12px;font-size:11px}
+ .oq-box{padding:15px}
+ .metrics7{gap:0 9px}
+ .metrics7 .oq-box{padding:12px;margin-bottom:9px}
+ .oq-view p{font-size:12px}
+ .oq-search{padding:0 5px;gap:4px}
+ .oq-search>div{width:210px}
+ .oq-search input{font-size:12px}
+ .oq-choice button{padding:7px}
+ .oq-top{height:55px}
+ .oq-strip{top:55px}
+ .oq-item{gap:8px}
+ .oq-view .oq-item p{flex-basis:120px}
+}

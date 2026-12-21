@@ -184,6 +184,8 @@ export default function Screener(){
     setSetup(setup);choose(setup.schedule.profile)
     const list=await historyAt()
     if(list.length)await inspect(list[0].id,false)
+    const tab=Number(new URLSearchParams(location.search).get("tab"))
+    if(tab>0&&tab<tabs.length)open(tab)
   })},[])
   useEffect(()=>{
     if(!pending||!run)return

@@ -2,7 +2,7 @@
 
 15 December 2026 · v1.0 · Proposed for operator approval · Paper trading only
 
-Companion to the [development roadmap](AI_Quant_Labs_Development_Roadmap.md). Its acceptance tests remain in force. This plan resolves design choices and adds release gates. The workspace contains the roadmap and development skills. Git, application code, infrastructure and tests have yet to be created.
+Companion to the [development roadmap](AI_Quant_Labs_Development_Roadmap.md). The local paper milestones run in the order M6 → M7 → M8. M5.5 follows M8.
 
 ## 1. What we are building
 
@@ -33,7 +33,7 @@ One operator can select an NSE company and a historical cutoff, inspect what was
 
 ### Planning assumptions and dependencies
 
-Use the roadmap defaults for 10 liquid NSE cash equities, long-only whole shares, ₹10,00,000 virtual starting cash per trial portfolio, end-of-day decisions, weekly rebalancing and next-session simulation. The operator must approve actual instruments, strategy versions and limits before activation. No broker connection or live order path is in scope.
+Use local PostgreSQL, synthetic sessions and scripted research through M8. Preserve long-only whole shares, ₹10,00,000 virtual starting cash per trial portfolio, end-of-day decisions, weekly rebalancing and next-session simulation. The 10 liquid NSE cash equities enter in M5.5. The operator must approve actual instruments, strategy versions and limits before activation. No broker connection or live order path is in scope.
 
 The schedule assumes one experienced full-time developer. Hardware capacity, scheduled data rights, report access, model availability and pricing remain unverified. Treat Astra as a configurable research role until a supported model ID and account access are confirmed. No paid call is needed for M1. If permissions are missing, demonstrate with labelled fixtures and keep the affected release gate open.
 
@@ -189,12 +189,12 @@ Every milestone includes a runnable demo, reproducible test results, setup notes
 | M3 · Weeks 5–6 | First usable company research page, cited analyst and read-only assistant | At least 48 of 50 labelled figures across five reports match exactly. Flag or withhold all mismatches. Every displayed number is traceable. Malicious PDF cannot trigger writes. |
 | M4 · Weeks 7–8 | Local screens, adaptive debate, cost controls and replay | Invalid evidence, model failure or exhausted budget blocks the affected proposal. Saved runs replay without API calls. Record comparison with one prompt. |
 | M5 · Weeks 9–11 | [Local strategy lab](docs/M5-strategy-lab.md) with versioned rules and costs, synthetic Parquet history, DuckDB, Backtrader, a paise ledger and two PostgreSQL worker slots. Scripted agents explore development data only. | Reconcile cash, holdings and fees to the paise. Future data changes cannot affect earlier signals. No same-close fills. Freeze one final evaluation per version. |
-| M5.5 · After M5, before M6 | Connect Supabase, permitted market data, real issuer filings and live OpenAI research. M4 and M5 use local PostgreSQL, synthetic data and scripted model responses. | Reproduce screening and backtesting on permitted data, verify source citations and reconcile model usage and cost. |
-| M6 · Weeks 12–14 | Version approvals, risk engine, simulated orders and accounting | Test expired approval, duplicate scheduler events, crashes, partial fills, gaps, stops and mismatches. One intent creates at most one order. |
-| M7 · Weeks 15–16 | Scheduled portfolio, operations UI, assistant proposals and recovery | Five unattended replay sessions, one injected failure without duplicate trades and a clean restore with matching ledger. |
-| M8 · Week 17 onward | At least 60 trading sessions of frozen baseline and AI-assisted portfolios | Identical starting cash, costs, timing and limits. Record every session. Zero duplicate fills, unresolved discrepancies or unapproved spend. Review evidence, reliability, cost and comparative results weekly. |
+| M6 · Weeks 12–14 | [Paper portfolio](docs/M6-paper.md) with operator approvals, deterministic risk checks, simulated orders and a balanced ledger | Test expired approval, duplicate session events, crashes, partial fills, gaps, stops and mismatches. One intent creates at most one order. |
+| M7 · Weeks 15–16 | [Operations center](docs/M7-operations.md), opt-in schedules, scripted review, experiment queue and encrypted recovery | Five unattended replay sessions, one injected failure without duplicate trades and a clean restore with matching ledger. |
+| M8 · Week 17 onward | At least 60 fresh synthetic sessions comparing frozen baseline and scripted Astra portfolios, separate from the M5 holdout | Identical starting cash, costs, timing and limits. Record every session. Zero duplicate fills, unresolved discrepancies or paid calls. Review evidence, reliability, simulated costs and comparative results weekly. |
+| M5.5 · After M8 | Connect Supabase, permitted market data, real issuer filings and approved live OpenAI research. | Reproduce screening and backtesting on permitted data, verify source citations and reconcile model usage and cost separately from synthetic trials. |
 
-The trial informs a continue, revise or retire decision. It cannot establish profitability or activate live trading. Any live integration requires a separate design and approval.
+The M8 trial informs a continue, revise or retire decision about operations. It cannot establish profitability or real model quality. Broker integration requires a separate design and approval.
 
 ## 9. M1 implementation plan for approval
 

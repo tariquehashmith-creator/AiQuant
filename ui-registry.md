@@ -7,3 +7,5 @@ The coverage screen in apps/web/app defines the initial dark theme. Use the exis
 - Segoe UI with tabular numerals. Use 14px body, 13px metadata, 18px panel heading and a responsive 26–36px page heading.
 - Content width 1160px with 4% side gutters. Panels use 14px radius, 22px padding and 16px gaps. Stack panels and scroll tables locally on narrow screens.
 - Keep paper mode, synthetic source, session date, IST processing time and audit ID distinguishable. Display raw INR prices to two decimals and a dash for missing values.
+- In the paper portfolio, keep the emergency stop visible outside the approval form. Pair every alert with its reason and recovery action. Show synthetic session dates separately from IST processing timestamps. Scroll wide order and ledger tables within their panels.
+- The operations shell uses a collapsible sidebar, sticky portfolio controls and a status strip. Keep the account selector and emergency stop tied to the same portfolio. At narrow widths use the menu drawer and stack panels. Use the shared theme variables for text, surfaces and borders, and show the label alongside each status.
