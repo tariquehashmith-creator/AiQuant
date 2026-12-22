@@ -204,7 +204,7 @@ def gates(c):
             "Filing review":bool(query(c,"SELECT 1 FROM imports WHERE kind='Filing' AND reviewed IS NOT NULL LIMIT 1").scalar()),
             "Screen":has("Screen"),"Backtest and reconciliation":has("Backtest"),
             "Committee":bool(query(c,"SELECT 1 FROM runs WHERE kind='Committee' AND result->>'model'= :model LIMIT 1",
-                                model=store.config().model).scalar()),
+                                model=store.config().active_model).scalar()),
             "Recovery":bool(data and settings.last_backup and settings.backed_market==data.id)}
 
 

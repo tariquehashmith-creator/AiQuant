@@ -44,6 +44,7 @@ function Assistant({data,close}:{data:Model,close:()=>void}){
   }
   return <aside className="oq-drawer"><div className="oq-row"><h2>Astra assistant</h2><button aria-label="Close assistant" onClick={close}><X size={18}/></button></div>
     <p>Scripted · read-only · {a?.name||"Local workspace"}</p>
+    <a className="good" href="/real#research">Open real-data Astra Research →</a>
     <h3>{question}</h3><div className="oq-answer">{answer()}</div>
     {["What needs attention?","What is my exposure?","Why was an order rejected?","Did the pipeline fail?","What did we learn?","Highest strategy score?","Show costs"].map(t=>
       <button className="tab" key={t} onClick={()=>ask(t)}>{t}</button>)}
@@ -116,6 +117,7 @@ export default function Shell({children}:{children:ReactNode}){
         {[0,2,6,8,13].includes(i)&&<small>{({0:"Workspace",2:"Research",6:"Investing",8:"Operations",13:"System"})[i]}</small>}
         <a href={url} className={active===url||(active==="/operations"&&i===8)||(path==="/trials"&&url===path)?"chosen":""} title={label} onClick={()=>toggle(false)}>
           <Icon size={17}/><span>{label}</span>{label==="Incidents"&&!!data.unread&&<b>{data.unread}</b>}</a></div>)}
+      <a href="/real#research" title="Real-data Astra Research"><Sparkles size={17}/><span>Astra Research ↗</span></a>
       <p>Local environment<br/>Synthetic inputs only</p>
     </aside>
     {mobile&&<button className="oq-shade" aria-label="Close menu" onClick={()=>toggle(false)}/>}

@@ -8,6 +8,16 @@
 .real-scroll table{white-space:nowrap;width:100%}
 .real-note{color:var(--mint);padding:8px 0 14px}
 .real fieldset:disabled{opacity:.6}
+.aq-company{margin-bottom:18px}
+.aq-company select{width:min(100%,300px)}
+.aq-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.aq-metrics>div{background:var(--back7);border-radius:9px;padding:10px 15px}
+.aq-prices span{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.real .aq-preview label{min-width:0;margin:0}
+.real .aq-preview form{margin-bottom:16px}
+.real .aq-preview form .oq-row{align-items:flex-end}
+.real #filing-details{scroll-margin-top:125px}
+.real .aq-preview .oq-primary{margin-top:0}
 .real .oq-box fieldset{min-width:0}
 @media(min-width:961px){.real-menu{display:none}.folded .oq-side select{width:40px}}
 @media(max-width:760px){.real .oq-box fieldset input{min-width:0}.real .oq-row label{max-width:100%}}

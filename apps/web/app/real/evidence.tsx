@@ -6,7 +6,7 @@ export const stamp=(v:string)=>v?new Date(v).toLocaleString("en-IN",{timeZone:"A
 export const usd=(v:number)=>"$"+Number(v||0).toFixed(5)
 
 export function Chart({rows,keys}){
-  return <div style={{height:280,minWidth:0,marginTop:18}}><ResponsiveContainer>
+  return <div style={{height:280,minWidth:0,marginTop:18,overflow:"clip"}}><ResponsiveContainer>
     <LineChart data={rows} margin={{right:14,top:12}}>
       <CartesianGrid stroke="var(--line)" vertical={false}/>
       <XAxis dataKey="day" tick={{fontSize:10}} stroke="var(--muted)" minTickGap={40}/>
@@ -19,12 +19,16 @@ export function Chart({rows,keys}){
 
 export function Evidence({item,confirm}){
   if(!item)return null
+  const [link,...sourceNotes]=item.rights.source.split(" | ")
+  const archive=/^https:\/\/archives\.nseindia\.com\/corporate\/[\w.-]+\.pdf#page=\d+$/.test(link)&&sourceNotes.length>0
   return <section className="oq-box">
     <small>{item.kind.toUpperCase()} · {item.reviewed?"VERIFIED":item.issues.length?"QUARANTINED":"AWAITING REVIEW"}</small>
     <h2>{item.symbol?item.symbol+" · "+item.period+" · "+item.frequency+" · "+item.basis:item.coverage+" sessions"}</h2>
-    <p>{item.rights.source} · {item.available?stamp(item.available)+" IST":item.first+" to "+item.last}</p>
+    {archive?<><a className="good" href={link} target="_blank" rel="noreferrer">Open original NSE filing ↗</a>
+      <p>{sourceNotes.join(" · ")}</p><p>Page numbers below refer to the saved excerpt.</p></>:<p>{item.rights.source}</p>}
+    <p>{item.available?stamp(item.available)+" IST":item.first+" to "+item.last}</p>
     <p>SHA-256 · {item.digest}</p>
-    <a className="good" href={"/api/real/items/"+item.id+"?download=true"}>Download original file ↓</a>
+    <a className="good" href={"/api/real/items/"+item.id+"?download=true"}>{archive?"Download saved excerpt":"Download original file"} ↓</a>
     {item.issues.map((v,i)=><p className="bad" key={i}>{v}</p>)}
     {item.base&&<p>Extends import {item.base}</p>}
     {item.facts&&<>
@@ -37,18 +41,19 @@ export function Evidence({item,confirm}){
       {!Object.keys(item.metrics).length&&<p>Insufficient verified inputs for ratios.</p>}
       {Object.keys(item.metrics).map(k=><div className="oq-item" key={k}><b>{k}</b><p>{item.metrics[k].formula}</p><b>{item.metrics[k].value} {item.metrics[k].unit}</b></div>)}
       {item.flags.map(v=><p className="bad" key={v}>{v}</p>)}
-      <p>External processing {item.rights.external?"permitted":"blocked"}</p>
+      <p>OpenRouter {item.rights.openrouter?"permitted":"blocked"} · OpenAI {item.rights.external?"permitted":"blocked"}</p>
     </>}
     {!item.reviewed&&!item.issues.length&&confirm("verify","Verify source",item.id,"","I checked the issuer, dates, completeness, units and values against the original.")}
   </section>
 }
 
-export function Upload({d,busy,submit}){
-  const [filing,choose]=useState(false)
+export function Upload({d,busy,submit,issuer=""}){
+  const [filing,choose]=useState(!!issuer)
   function send(e:FormEvent<HTMLFormElement>){
     e.preventDefault()
     const form=new FormData(e.currentTarget)
-    const rights={source:form.get("source"),storage:form.has("storage"),external:form.has("external"),automation:form.has("automation")}
+    const rights={source:form.get("source"),storage:form.has("storage"),external:form.has("external"),
+      openrouter:form.has("openrouter"),automation:form.has("automation")}
     const statement=filing?{symbol:form.get("symbol"),basis:form.get("basis"),frequency:form.get("frequency"),
       period:form.get("period"),available:form.get("available")+"+05:30",mapping:form.get("mapping")}:undefined
     const head=JSON.stringify({kind:filing?"Filing":"Market",rights,statement})
@@ -59,7 +64,7 @@ export function Upload({d,busy,submit}){
     <form onSubmit={send} key={String(filing)}>
       {filing?<>
         <div className="oq-row">
-          <select aria-label="Issuer" name="symbol">{Object.keys(d.universe).map(k=><option key={k}>{k}</option>)}</select>
+          <select aria-label="Issuer" name="symbol" defaultValue={issuer||undefined}>{Object.keys(d.universe).map(k=><option key={k}>{k}</option>)}</select>
           <select aria-label="Basis" name="basis"><option>Standalone</option><option>Consolidated</option></select>
           <select aria-label="Frequency" name="frequency"><option>Annual</option><option>Quarterly</option></select>
         </div>
@@ -76,8 +81,9 @@ export function Upload({d,busy,submit}){
       <label>Source and licence reference<input name="source" minLength={4} maxLength={300} required placeholder="Issuer URL or dataset reference"/></label>
       <label><input name="storage" type="checkbox" required/>I have permission for private analysis, database storage and encrypted backups.</label>
       {filing&&<>
+        <label><input name="openrouter" type="checkbox"/>Allow OpenRouter and its model host to process public metrics. These providers may log requests.</label>
         <label><input name="external" type="checkbox"/>Allow processing of derived metrics by OpenAI</label>
-        <label><input name="automation" type="checkbox"/>Allow scheduled research on this filing</label>
+        <label><input name="automation" type="checkbox"/>Allow scheduled OpenAI research on this filing</label>
       </>}
       <button className="oq-primary" disabled={busy||!d.connected}>Stage for review</button>
     </form>

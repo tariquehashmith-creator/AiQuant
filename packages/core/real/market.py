@@ -139,8 +139,9 @@ def stage(c,raw,rights):
 
 def review(c,uid):
     query(c,"SELECT pg_advisory_xact_lock(55001)")
-    r=query(c,"SELECT * FROM imports WHERE id=:id FOR UPDATE",id=uid).first()
-    if not r or r.reviewed or r.payload["issues"] or digest(bytes(r.raw))!=r.digest:
+    r=query(c,"""SELECT kind,reviewed,payload,encode(sha256(raw),'hex')=digest AS intact
+        FROM imports WHERE id=:id FOR UPDATE""",id=uid).first()
+    if not r or r.reviewed or r.payload["issues"] or not r.intact:
         raise ValueError("Only an intact, pending, issue-free import can be verified")
     if r.kind=="Market":
         prev=latest(c)

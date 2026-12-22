@@ -36,6 +36,7 @@ class Command(BaseModel):
     password: SecretStr|None=None
     source: UUID|None=None
     expected: str=""
+    one_time_openrouter_digest: str|None=None
     cutoff: date|None=None
 
 
@@ -43,7 +44,8 @@ def status():
     cfg=store.config()
     result=dict(connected=False,fixture=cfg.local_fixture,universe=market.UNIVERSE,header=market.HEADER,
         fields=list(financials.TAGS)+list(financials.EXTRA),units=list(financials.UNITS),
-        model=cfg.model,ready=cfg.ready(),rates=[cfg.input_rate,cfg.output_rate,cfg.input_bound],
+        model=cfg.active_model,provider=cfg.provider,free=cfg.free,ready=cfg.ready(),
+        rates=[0,0,cfg.input_bound] if cfg.free else [cfg.input_rate,cfg.output_rate,cfg.input_bound],
         policy=research.policy(cfg),strategy=simulation.STRATEGY,mandate=store.digest(simulation.STRATEGY),
         schedule=automation.PLAN,nse=cfg.nse_enabled and not cfg.local_fixture,inbox=bool(cfg.inbox))
     if not cfg.real_url:
@@ -54,7 +56,8 @@ def status():
         data=market.latest(c)
         b=simulation.current(c)
         settings=rows("SELECT * FROM settings")[0]
-        settings["paid"]=bool(settings["paid"] and settings["approved"]==result["policy"] and cfg.ready())
+        settings["paid"]=bool(not cfg.free and settings["paid"] and settings["approved"]==result["policy"] and cfg.ready())
+        settings["unattended"]=bool(settings["paid"] and settings["unattended"])
         result.update(connected=True,settings=settings,budget=research.usage(c),gates=simulation.gates(c),
             imports=rows("""SELECT id,kind,digest,rights,created,reviewed,payload->'issues' issues,
                 payload->>'symbol' symbol,payload->>'period' period,payload->>'basis' basis,
@@ -64,7 +67,10 @@ def status():
                 result->>'symbol' symbol,result->>'period' period,result->>'final' decision
                 FROM runs ORDER BY created DESC LIMIT 250"""),
             calls=rows("""SELECT id,role,model,source,reserved,charged,usage,status,created,elapsed
-                FROM calls ORDER BY created DESC LIMIT 100"""),
+                FROM calls UNION ALL SELECT id,details->>'role',details->>'model',
+                (details->>'source')::uuid,0,0,details->'usage',details->>'status',
+                created,(details->>'elapsed')::int FROM audit WHERE event='Free result'
+                ORDER BY created DESC LIMIT 100"""),
             audit=rows("SELECT * FROM audit ORDER BY created DESC LIMIT 100"),
             jobs=rows("SELECT * FROM jobs ORDER BY created DESC LIMIT 60"),
             latest=dict(id=data.id,day=market.sessions(data)[-1][0],count=data.payload["coverage"]) if data else None,
@@ -93,7 +99,9 @@ def router(authenticate):
     @api.get("/items/{uid}")
     def item(uid:UUID,download:bool=False):
         with store.transaction(True) as c:
-            r=query(c,"SELECT * FROM imports WHERE id=:id",id=uid).first()
+            r=query(c,"""SELECT kind,digest,rights,reviewed,payload,
+                CASE WHEN :download THEN raw END AS raw FROM imports WHERE id=:id""",
+                id=uid,download=download).first()
             if not r:
                 raise HTTPException(404)
             if download:
@@ -144,7 +152,8 @@ def router(authenticate):
         if action=="committee":
             if body.expected!=research.policy(cfg):
                 raise ValueError("Review current pricing first")
-            return {"id":research.committee(body.source)}
+            return {"id":research.committee(body.source,expected=body.expected,
+                    one_time_openrouter_digest=body.one_time_openrouter_digest)}
         if action=="backup":
             return {"message":recovery.backup()}
         if action=="scan":
@@ -177,6 +186,8 @@ def router(authenticate):
                 query(c,"UPDATE settings SET auto=true")
             elif action in ("paid","unattended"):
                 settings=query(c,"SELECT * FROM settings FOR UPDATE").one()
+                if cfg.free:
+                    raise ValueError("Paid and unattended calls are disabled in free mode")
                 if body.expected!=research.policy(cfg) or not cfg.ready():
                     raise ValueError("Check model access, pricing and input ceiling")
                 if action=="paid":

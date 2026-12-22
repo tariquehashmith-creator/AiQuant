@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
+from typing import Literal
 import json
 import os
 from uuid import uuid4
@@ -20,6 +21,7 @@ def query(c,sql,**params):
     return c.execute(text(sql),params)
 
 TABLES=("settings","imports","runs","calls","jobs","books","sessions","audit")
+FREE_MODELS=("nvidia/nemotron-3.5-super-vl:free","z-ai/glm-5.3:free")
 
 
 class Config(BaseSettings):
@@ -28,6 +30,9 @@ class Config(BaseSettings):
     ca_file: str=""
     local_fixture: bool=False
     nse_enabled: bool=False
+    provider: Literal["openai","openrouter"]="openai"
+    openrouter_key: SecretStr|None=None
+    free_model: str=FREE_MODELS[0]
     openai_key: SecretStr|None=None
     model: str="gpt-6.3-astra"
     input_rate: float=Field(0,ge=0,allow_inf_nan=False)
@@ -35,14 +40,26 @@ class Config(BaseSettings):
     input_bound: int=Field(0,ge=0,le=272000)
     inbox: str=""
 
+    @property
+    def free(self):
+        return self.provider=="openrouter"
+
+    @property
+    def active_model(self):
+        return self.free_model if self.free else self.model
+
     def ready(self):
+        if self.free:
+            return bool(not self.local_fixture and self.openrouter_key and
+                        self.free_model in FREE_MODELS and self.input_bound>=8192)
         return bool(not self.local_fixture and self.openai_key and self.model and self.input_rate
                     and self.output_rate and self.input_bound>=8192)
 
 
 def config():
     if os.getenv("AIQ_DISPOSABLE")=="1":
-        return Config(_env_file=None,local_fixture=True,nse_enabled=False,inbox="",openai_key=None)
+        return Config(_env_file=None,local_fixture=True,nse_enabled=False,inbox="",openai_key=None,
+                      provider="openrouter",openrouter_key=None)
     return Config()
 
 

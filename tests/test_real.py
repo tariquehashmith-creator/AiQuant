@@ -1,5 +1,5 @@
 from contextlib import contextmanager
-from datetime import datetime,timedelta
+from datetime import date,datetime,timedelta
 from decimal import Decimal
 import json
 import os
@@ -64,11 +64,14 @@ def test_pdf_and_bank_metrics():
     assert not issues and metrics["Gross NPA"]["value"]=="1.0000" and "Net margin" not in metrics
 
 
-def test_preview_protocol(monkeypatch):
+@pytest.mark.parametrize("format",["range","months_text","months_structured"])
+def test_preview_protocol(monkeypatch,format):
     import httpx
     from packages.core.real import nse
     client=httpx.Client
     seen=[]
+    day=date(2025,3,28)
+    row={"date":day.isoformat(),"symbol":"INFY","close":125}
     def respond(request):
         assert str(request.url)==nse.URL
         msg=json.loads(request.content)
@@ -78,18 +81,42 @@ def test_preview_protocol(monkeypatch):
         if msg["id"]==1:
             result={"protocolVersion":"2025-06-18"}
         elif msg["id"]==2:
+            fields=["symbol","from_date","to_date"] if format=="range" else ["symbol","months","endDate"]
             result=dict(tools=[dict(name="get_stock_history",inputSchema=dict(
-                properties={"symbol":{},"from_date":{},"to_date":{}}))])
+                properties={k:{} for k in fields},required=fields))])
         else:
-            assert msg["params"]["arguments"]["symbol"]=="INFY"
-            result={"content":[{"type":"text","text":"Fixture preview"}]}
+            args=msg["params"]["arguments"]
+            if format=="range":
+                assert args==dict(symbol="INFY",from_date=day.isoformat(),to_date=day.isoformat())
+                result={"content":[{"type":"text","text":"Fixture preview"}]}
+            else:
+                assert args==dict(symbol="INFY",months=1,endDate=day.isoformat())
+                payload=dict(symbol="INFY",summary={"return_pct":50},trading_days=3,
+                    data=[dict(row,date="2025-03-27"),row,dict(row,date="2025-03-29")])
+                result=({"structuredContent":payload} if format=="months_structured" else
+                        {"content":[{"type":"text","text":json.dumps(payload)}]})
         return httpx.Response(200,json={"id":msg["id"],"result":result})
     monkeypatch.setattr(nse.httpx,"Client",lambda **kw:client(transport=httpx.MockTransport(respond),**kw))
-    day=datetime.now(market.IST).date()-timedelta(days=2)
-    assert nse.lookup("INFY",day,day)==["Fixture preview"]
+    result=nse.lookup("INFY",day,day)
+    if format=="range":
+        assert result==["Fixture preview"]
+    else:
+        assert result==dict(symbol="INFY",from_date=day.isoformat(),to_date=day.isoformat(),
+                            trading_days=1,data=[row])
     with pytest.raises(ValueError):
         nse.lookup("INFY",day-timedelta(days=90),day)
     assert seen==["initialize","notifications/initialized","tools/list","tools/call"]
+
+
+def test_nse_month_boundaries_and_invalid_data():
+    from packages.core.real import nse
+    assert nse.month_count(date(2024,3,1),date(2024,3,31))==1
+    assert nse.month_count(date(2024,2,29),date(2024,3,31))==2
+    assert nse.month_count(date(2024,11,3),date(2025,1,31))==3
+    day=date(2025,3,28)
+    for item in ({"symbol":"TCS","date":day.isoformat()},{"symbol":"INFY","date":"invalid"},{}):
+        with pytest.raises(ValueError,match="Unexpected NSE"):
+            nse.trim_history({"structuredContent":{"symbol":"INFY","data":[item]}},"INFY",day,day)
 
 
 def test_execution():
@@ -185,6 +212,7 @@ def test_approval_budget_and_replay(db,monkeypatch):
     uid=automation.ingest(db,"Filing",XML,dict(rights=dict(RIGHTS,external=True),statement=STATEMENT))
     market.review(db,uid)
     cfg=store.config()
+    cfg.provider="openai"
     with pytest.raises(ValueError):
         research.committee(uid)
     cfg.openai_key=SecretStr("mock")
@@ -242,3 +270,122 @@ def test_approval_budget_and_replay(db,monkeypatch):
         assert simulation.current(restored).stopped
         assert research.usage(restored)["pending"]==research.usage(db)["pending"]
         assert market.latest(restored).id==snapshot
+
+
+def test_free_settings():
+    cfg=store.Config(_env_file=None,local_fixture=False,provider="openrouter",
+        free_model=store.FREE_MODELS[0],input_bound=12288,openrouter_key=None,
+        openai_key=SecretStr("other"),input_rate=8,output_rate=40)
+    assert not cfg.ready()
+    cfg.openrouter_key=SecretStr("fixture")
+    assert cfg.ready()
+    cfg.free_model="paid/model"
+    assert not cfg.ready()
+    cfg.provider="openai"
+    assert cfg.ready() and cfg.active_model==cfg.model
+
+
+def test_free_committee_permissions_replay_and_switch(db,monkeypatch):
+    from apps.api.real import router
+    from fastapi import FastAPI
+    import httpx
+    cfg=store.config()
+    assert cfg.free and not cfg.ready()
+    cfg.openrouter_key=SecretStr("fixture-router")
+    cfg.openai_key=SecretStr("fixture-paid")
+    cfg.input_bound=12288
+    cfg.free_model=store.FREE_MODELS[0]
+    app=FastAPI()
+    app.include_router(router(lambda password:password=="operator"))
+    client=TestClient(app)
+    reviewed=automation.ingest(db,"Filing",XML,dict(rights=dict(RIGHTS,openrouter=True),statement=STATEMENT))
+    market.review(db,reviewed)
+    uid=str(reviewed)
+    info=client.get("/real").json()
+    assert info["free"] and not info["ready"] and info["rates"]==[0,0,12288]
+    assert "fixture-router" not in encode(info)
+    args=dict(source=uid,expected=info["policy"],password="operator")
+    endpoint="/real/do/committee"
+    assert client.post(endpoint,json=args).status_code==422
+    monkeypatch.setattr(store.Config,"ready",lambda _:True)
+    assert client.post(endpoint,json=dict(args,password="bad")).status_code==403
+    for path in ("paid","unattended"):
+        assert client.post("/real/do/"+path,json=args).status_code==422
+    with pytest.raises(ValueError):
+        research.committee(reviewed,True)
+    cfg.provider="openai"
+    with pytest.raises(ValueError,match="permission"):
+        research.committee(reviewed)
+    cfg.provider="openrouter"
+    calls=[]
+    mode="quota"
+    def fake(url,**kwargs):
+        assert url=="https://openrouter.ai/api/v1/chat/completions"
+        assert kwargs["headers"]=={"Authorization":"Bearer fixture-router"}
+        body=kwargs["json"]
+        calls.append(body)
+        assert body["provider"]["max_price"]==dict(request=0,prompt=0,completion=0)
+        assert not body["provider"]["allow_fallbacks"] and body["provider"]["require_parameters"]
+        assert body["model"]==cfg.free_model and body["model"].endswith(":free")
+        assert body["response_format"]["json_schema"]["strict"]
+        schema=body["response_format"]["json_schema"]["schema"]["properties"]
+        assert schema["citations"]["items"]["enum"]==["Net margin"]
+        assert schema["citations"]["minItems"]==1
+        assert "Fixture" not in encode(body) and "INFY" not in encode(body)
+        request=httpx.Request("POST",url)
+        if mode=="quota":
+            return httpx.Response(429,request=request)
+        answer=encode(dict(assessment="Mixed",action="Watch",focus="Profitability",
+            challenge="Insufficient history",citations=["Invented" if mode=="bad" else "Net margin"]))
+        return httpx.Response(200,request=request,json=dict(model=cfg.free_model,
+            usage=dict(cost=1 if mode=="charge" else 0,prompt_tokens=220,completion_tokens=80),
+            choices=[dict(finish_reason="stop",message=dict(content=answer))]))
+    monkeypatch.setattr(research.httpx,"post",fake)
+    for mode in ("quota","bad","charge"):
+        assert client.post(endpoint,json=args).status_code==422
+        assert not simulation.gates(db)["Committee"]
+    assert len(calls)==3
+    mode="ok"
+    response=client.post(endpoint,json=args)
+    assert response.is_success,response.text
+    assert client.post(endpoint,json=args).json()==response.json()
+    assert len(calls)==6
+    assert [len(json.loads(b["messages"][1]["content"])["prior"]) for b in calls[-3:]]==[0,1,2]
+    assert not query(db,"SELECT count(*) FROM calls").scalar()
+    summary=client.get("/real").json()
+    assert summary["gates"]["Committee"] and not summary["settings"]["paid"]
+    assert len(summary["calls"])==6 and not summary["budget"]["daily"]
+    assert sum(r["status"]=="Complete" for r in summary["calls"])==3
+    cfg.free_model=store.FREE_MODELS[1]
+    assert not simulation.gates(db)["Committee"]
+    assert client.post(endpoint,json=args).status_code==422
+    response2=client.post(endpoint,json=dict(args,expected=research.policy(cfg)))
+    assert response2.is_success and response2.json()!=response.json() and len(calls)==9
+
+
+def test_one_time_free_permission(db,monkeypatch):
+    from apps.api.real import router
+    from fastapi import FastAPI
+    from packages.core.real import free_review
+    cfg=store.config()
+    app=FastAPI()
+    app.include_router(router(lambda password:password=="operator"))
+    client=TestClient(app)
+    uid=automation.ingest(db,"Filing",XML,dict(rights=RIGHTS,statement=STATEMENT))
+    endpoint="/real/do/committee"
+    args=dict(source=str(uid),expected=research.policy(cfg),password="operator",
+              one_time_openrouter_digest=digest(XML))
+    calls=[]
+    def fake(*a):
+        calls.append(a[2])
+        return dict(assessment="Mixed",action="Abstain",focus="Cash",challenge="History",citations=["Net margin"])
+    monkeypatch.setattr(free_review,"invoke",fake)
+    assert client.post(endpoint,json=args).status_code==422
+    market.review(db,uid)
+    assert client.post(endpoint,json=dict(args,password="bad")).status_code==403
+    assert client.post(endpoint,json=dict(args,one_time_openrouter_digest="wrong")).status_code==422
+    assert not calls
+    assert client.post(endpoint,json=args).is_success and len(calls)==3
+    assert client.post(endpoint,json=dict(args,one_time_openrouter_digest=None)).status_code==422
+    assert not query(db,"SELECT rights FROM imports WHERE id=:uid",uid=uid).scalar()["openrouter"]
+    assert query(db,"SELECT count(*) FROM audit WHERE event='One-time OpenRouter permission'").scalar()==1

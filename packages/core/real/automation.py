@@ -19,6 +19,7 @@ class Permission(BaseModel):
     storage: StrictBool
     automation: StrictBool=False
     external: StrictBool=False
+    openrouter: StrictBool=False
 
 
 def ingest(c,kind,raw,meta,automatic=False):
@@ -28,7 +29,7 @@ def ingest(c,kind,raw,meta,automatic=False):
     if not rights.storage or (automatic and not rights.automation):
         raise ValueError("Source permissions required")
     if kind=="Market":
-        if rights.external:
+        if rights.external or rights.openrouter:
             raise ValueError("Market data may only be processed internally")
         return market.stage(c,raw,rights.model_dump())
     if kind!="Filing":
@@ -85,6 +86,8 @@ def execute(job,now):
             return "Complete"
         if job in ("Screen","Backtest"):
             return str(simulation.analyze(c,job)["id"])
+        if store.config().free:
+            return "Free reviews are manual only"
         if not query(c,"SELECT unattended AND paid AND auto FROM settings").scalar():
             return "Unattended spending off"
         candidates=[]

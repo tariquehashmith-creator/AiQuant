@@ -286,6 +286,41 @@ test("operator can inspect and replay synthetic imports",async({page})=>{
     const real=await (await page.request.get(process.env.DEMO_URL+"/api/real")).json()
     expect(real.fixture).toBe(true)
     expect(real.settings.paid).toBe(false)
+    expect(real.provider).toBe("openrouter")
+    await page.getByRole("link",{name:"Integration Settings"}).click()
+    await expect(page.getByText("OpenRouter · Free only",{exact:true})).toBeVisible()
+    await expect(page.getByText("Allow manual paid research")).toHaveCount(0)
+    await page.getByRole("link",{name:"Astra Research",exact:true}).click()
+    await expect(page.getByText("OPENROUTER · FREE ONLY",{exact:true})).toBeVisible()
+    await expect(page.getByText("No filing for INFY yet")).toBeVisible()
+    const meta={kind:"Filing",rights:{source:"Generated browser fixture",storage:true},
+      statement:{symbol:"INFY",period:"2024-03-31",basis:"Consolidated",frequency:"Annual",available:"2024-05-01T14:00+05:30"}}
+    const xml='<xbrl><context id="f"><entity><identifier>Example</identifier></entity><period><startDate>2023-04-01</startDate><endDate>2024-03-31</endDate></period></context><unit id="inr"><measure>iso4217:INR</measure></unit><RevenueFromOperations contextRef="f" unitRef="inr">1250</RevenueFromOperations><ProfitLoss contextRef="f" unitRef="inr">250</ProfitLoss></xbrl>'
+    const staged=await page.request.post(process.env.DEMO_URL+"/api/real/import",{headers:{"X-Quant":"1"},
+      data:Buffer.from(JSON.stringify(meta)+"\n"+xml)})
+    expect(staged.ok()).toBeTruthy()
+    await page.route("**/api/real",async route=>{
+      const response=await route.fetch()
+      await route.fulfill({response,json:{...await response.json(),nse:true}})
+    })
+    await page.route("**/api/real/preview?*",route=>route.fulfill({json:{preview:{symbol:"INFY",data:[1,2,3].map(i=>({
+      day:i,symbol:"INFY",date:"2025-03-0"+i,open:100,high:110,low:99,close:100+i,volume:1000}))}}}))
+    await page.getByLabel("Refresh workspace").click()
+    await expect(page.getByText("PENDING YOUR REVIEW",{exact:true})).toBeVisible({timeout:15000})
+    await expect(page.locator(".aq-metrics")).toContainText("20 %")
+    await press("Fetch NSE prices")
+    await expect(page.locator(".aq-prices strong")).toHaveText("₹103")
+    await expect(page.getByRole("button",{name:"Run committee"})).toHaveCount(0)
+    await page.screenshot({path:test.info().outputPath("astra.png"),fullPage:true})
+    await page.setViewportSize({width:375,height:800})
+    await expect.poll(()=>page.locator(".aq-prices .recharts-surface").first().evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(375)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    await page.setViewportSize({width:1400,height:900})
+    await page.getByLabel("Research company").selectOption("TCS")
+    await expect(page.locator(".aq-prices")).toHaveCount(0)
+    await expect(page.getByText("No filing for TCS yet")).toBeVisible()
+    await page.unroute("**/api/real/preview?*")
+    await page.unroute("**/api/real")
     const lines=[real.header]
     for(let i=0;i<120;i++){
       const dt=new Date(Date.UTC(2024,0,1+i))
@@ -316,6 +351,7 @@ test("operator can inspect and replay synthetic imports",async({page})=>{
     await expect(page.locator(".real .recharts-surface").first()).toBeVisible()
     await page.screenshot({path:test.info().outputPath("real.png"),fullPage:true})
     await page.setViewportSize({width:375,height:800})
+    await expect.poll(()=>page.locator(".real .recharts-surface").first().evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(375)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
     await page.getByLabel("Workspace",{exact:true}).selectOption("Synthetic")
     await expect(page.getByText("Eligible",{exact:true})).toBeVisible()
